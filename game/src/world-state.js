@@ -11,6 +11,7 @@ import { placePrizeAndLoot } from './prize-and-loot.js';
 import { collectMovementBlockers, collectSightBlockers, hasLineOfSight } from './cover-blocks-sight.js';
 import { buildWalkableGrid, findWalkingPath, markBlockedCells } from './guard-pathfinding-grid.js';
 import { createRandom } from './seeded-random.js';
+import { createCamera } from './camera-follow.js';
 
 export function createWorld(levelIndex, seed = 1) {
   const level = LEVELS[levelIndex];
@@ -55,6 +56,7 @@ export function createWorld(levelIndex, seed = 1) {
   collectSightBlockers(world);
   collectMovementBlockers(world);
   world.grid = buildWalkableGrid(train.span, world.moveBlockers);
+  world.camera = createCamera(world);
 
   /** A guard's walking route to a point, around cover, never through a locked door. */
   world.findPath = (fx, fy, tx, ty) => findWalkingPath(world.grid, fx, fy, tx, ty, (ax, ay, bx, by) => walkIsClear(world, ax, ay, bx, by));

@@ -4,7 +4,9 @@ import { ALERT, LAYOUT, VIEW } from './tuning-numbers.js';
 import { readDetectionMeter } from './detection-meter.js';
 import { countLineTotals } from './level-layouts.js';
 import { describeAlert } from './train-alert-level.js';
-import { ladderWithinReach } from './roof-climbing.js';
+import { ladderWithinReach, roofDangerSeconds, roofIsDeadlySoon } from './roof-climbing.js';
+import { isDarkAt } from './tunnel-darkness.js';
+import { CAMERA, worldToScreen } from './camera-follow.js';
 import { lampWithinReach } from './lamp-snuffer.js';
 import { doorWithinReach } from './latch-key-doors.js';
 import { box, disc, write } from './paint-helpers.js';
@@ -125,10 +127,19 @@ export function drawBottomBar(context, world) {
 }
 
 /** What the key under the thief's hand would do right now. */
+/** The one next move worth making here, and never one that would end the run. */
 function contextHint(world) {
-  if (ladderWithinReach(world)) return world.thief.onRoof ? 'E · CLIMB DOWN' : 'E · CLIMB TO THE ROOF';
-  if (world.thief.onRoof) return 'GET DOWN A LADDER BEFORE THE TUNNEL';
-  if (world.tools.snuffer && lampWithinReach(world)) return 'F · SNUFF THE LAMP';
+  const thief = world.thief;
+  const ladder = ladderWithinReach(world);
+  const roofSeconds = roofDangerSeconds(world);
+  if (thief.onRoof) {
+    if (ladder) return roofSeconds < 4 ? 'E · CLIMB DOWN NOW · TUNNEL COMING' : 'E · CLIMB DOWN';
+    if (roofSeconds < 5) return `TUNNEL IN ${Math.ceil(roofSeconds)}s · GET DOWN A LADDER`;
+    return 'ROOF IS SAFE IN OPEN COUNTRY · DOWN BEFORE THE TUNNEL';
+  }
+  const dark = isDarkAt(thief.x, world.line);
+  if (ladder) return roofIsDeadlySoon(world, ladder.x) ? (dark ? 'IN A TUNNEL THE ROOF IS DEADLY · STAY INSIDE' : 'TUNNEL COMING · THE ROOF IS NO PLACE NOW') : 'E · CLIMB TO THE ROOF';
+  if (world.tools.snuffer && lampWithinReach(world)) return dark ? 'F · SNUFF IT NOW · IT STAYS OUT AFTER THE TUNNEL' : 'F · SNUFF THE LAMP';
   if (world.tools.keys > 0 && doorWithinReach(world)) return 'L · LOCK THE GANGWAY DOOR';
   if (!world.thief.hasPrize) return 'FIND THE PRIZE';
   return 'REACH THE EXIT';
@@ -144,15 +155,15 @@ export function drawOpeningBanner(context, world) {
   context.globalAlpha = Math.max(0, alpha);
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  write(context, HOOK_LINE, VIEW.width / 2 + 2, 150, `bold 40px ${SERIF}`, 'rgba(5,8,20,0.75)');
+  write(context, HOOK_LINE, VIEW.width / 2 + 2, 130, `bold 40px ${SERIF}`, 'rgba(5,8,20,0.75)');
   context.fillStyle = '#ffe2a0';
-  context.fillText(HOOK_LINE, VIEW.width / 2, 148);
+  context.fillText(HOOK_LINE, VIEW.width / 2, 128);
   context.font = `bold 20px ${SANS}`;
   const strip = `${totals.levels} TRAINS · ${totals.guardKinds} KINDS OF GUARD · ${totals.tools} TOOLS · ${totals.tunnels} TUNNELS`;
   const w = context.measureText(strip).width + 36;
-  box(context, 'rgba(5,8,20,0.7)', VIEW.width / 2 - w / 2, 166, w, 32);
+  box(context, 'rgba(5,8,20,0.7)', VIEW.width / 2 - w / 2, 142, w, 30);
   context.fillStyle = '#c9cfe6';
-  context.fillText(strip, VIEW.width / 2, 189);
+  context.fillText(strip, VIEW.width / 2, 164);
   context.restore();
 }
 
@@ -163,9 +174,9 @@ export function drawTipsAndMessages(context, world) {
   if (world.messageTime > 0) {
     context.font = `bold 26px ${SANS}`;
     const w = context.measureText(world.message).width + 40;
-    box(context, 'rgba(40,8,8,0.8)', VIEW.width / 2 - w / 2, 560, w, 40);
+    box(context, 'rgba(40,8,8,0.8)', VIEW.width / 2 - w / 2, 652, w, 40);
     context.fillStyle = '#ffd7a0';
-    context.fillText(world.message, VIEW.width / 2, 589);
+    context.fillText(world.message, VIEW.width / 2, 681);
     return;
   }
   const tips = world.level.tips;
@@ -173,37 +184,42 @@ export function drawTipsAndMessages(context, world) {
   const tip = tips[Math.floor((world.time - 2) / 8) % tips.length];
   context.font = `bold 19px ${SANS}`;
   const w = context.measureText(tip).width + 32;
-  box(context, 'rgba(8,12,30,0.72)', VIEW.width / 2 - w / 2, 676, w, 32);
+  box(context, 'rgba(8,12,30,0.72)', VIEW.width / 2 - w / 2, 656, w, 32);
   context.fillStyle = '#e8dfc4';
-  context.fillText(tip, VIEW.width / 2, 699);
+  context.fillText(tip, VIEW.width / 2, 679);
 }
 
 /** The big lit EXIT sign beside the exit platform, and a PRIZE tag over the prize. */
 export function drawExitAndPrizeLabels(context, world) {
+  const camera = world.camera;
   const zone = world.train.exitZone;
-  const front = world.level.exit.side === 'front';
-  const cx = zone.x + zone.w / 2;
-  const y = front ? zone.y - 26 : zone.y - 34;
+  const at = worldToScreen(camera, zone.x + zone.w / 2, zone.y);
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
   const glow = 0.7 + 0.3 * Math.sin(world.time * 3);
+  // Off screen, the sign waits at the screen's edge with an arrow toward the exit.
+  const offLeft = at.x < 70;
+  const offRight = at.x > VIEW.width - 70;
+  const label = offLeft ? '‹ EXIT' : offRight ? 'EXIT ›' : 'EXIT';
   context.font = `bold 34px ${SANS}`;
-  context.fillStyle = 'rgba(0,30,10,0.75)';
-  const w = 104;
-  const sx = Math.min(VIEW.width - w / 2 - 4, Math.max(w / 2 + 4, cx));
-  context.fillRect(sx - w / 2, y - 34, w, 44);
+  const w = context.measureText(label).width + 28;
+  const sx = Math.min(VIEW.width - w / 2 - 6, Math.max(w / 2 + 6, at.x));
+  const y = Math.max(CAMERA.screenTop + 52, at.y - 14);
+  box(context, 'rgba(0,30,10,0.78)', sx - w / 2, y - 34, w, 44);
   context.shadowColor = '#4dff9a';
   context.shadowBlur = 16 * glow;
   context.fillStyle = '#7dffb4';
-  context.fillText('EXIT', sx, y);
+  context.fillText(label, sx, y);
   context.shadowBlur = 0;
   context.strokeStyle = '#7dffb4';
   context.lineWidth = 2;
   context.strokeRect(sx - w / 2, y - 34, w, 44);
   if (!world.prize.taken) {
+    const p = worldToScreen(camera, world.prize.x, world.prize.y);
+    if (p.x < -40 || p.x > VIEW.width + 40) return;
     context.font = `bold 18px ${SANS}`;
-    box(context, 'rgba(5,15,25,0.7)', world.prize.x - 34, world.prize.y - 46, 68, 24);
+    box(context, 'rgba(5,15,25,0.7)', p.x - 34, p.y - 58, 68, 24);
     context.fillStyle = '#9feaff';
-    context.fillText('PRIZE', world.prize.x, world.prize.y - 28);
+    context.fillText('PRIZE', p.x, p.y - 40);
   }
 }

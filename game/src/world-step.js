@@ -12,6 +12,7 @@ import { liftPrizeAndLoot } from './prize-and-loot.js';
 import { updateGuard } from './guard-awareness-states.js';
 import { fadeRipplesAndRings, rippleGuardFootsteps } from './footstep-ripples.js';
 import { reachExitUnseen } from './exit-unseen.js';
+import { followThief } from './camera-follow.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
@@ -51,5 +52,6 @@ export function stepWorld(world, input, dt) {
   if (world.status === 'play') sweepOffRoofInTunnel(world);
   if (world.status === 'play') reachExitUnseen(world);
   if (world.messageTime > 0) world.messageTime -= dt;
+  followThief(world.camera, world, dt);
   return world.events;
 }

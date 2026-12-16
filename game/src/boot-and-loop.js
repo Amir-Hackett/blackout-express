@@ -6,6 +6,7 @@ import { createRenderer } from './render-frame.js';
 import { createKeyboardAndMouse } from './keyboard-and-mouse.js';
 import { expandReplayScript } from './scripted-replay.js';
 import { createSoundSynth } from './sound-synth.js';
+import { screenToWorld } from './camera-follow.js';
 
 const MAX_FRAME = 0.25;
 const params = new URLSearchParams(window.location.search);
@@ -50,6 +51,8 @@ function runLive() {
     last = now;
     while (accumulator >= STEP) {
       const stepInput = input.takeStepInput(session.screen);
+      // The pointer is in screen pixels; the coin lands at that spot in the world, through the camera.
+      if (stepInput.throwAt) stepInput.throwAt = screenToWorld(session.world.camera, stepInput.throwAt.x, stepInput.throwAt.y);
       if (stepInput.mute) sound.toggleMute();
       if (stepInput.confirm || stepInput.throwAt || stepInput.moveX || stepInput.moveY) sound.wake();
       const events = stepSession(session, stepInput, STEP);

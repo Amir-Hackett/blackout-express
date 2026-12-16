@@ -17,7 +17,7 @@ export function liftPrizeAndLoot(world) {
   if (!world.prize.taken && Math.hypot(world.prize.x - thief.x, world.prize.y - thief.y) < reach) {
     world.prize.taken = true;
     thief.hasPrize = true;
-    world.say(`${world.prize.name.toUpperCase()} LIFTED · NOW REACH THE EXIT`, 3);
+    world.say(`${world.prize.name.toUpperCase()} LIFTED · NOW REACH THE EXIT`, 1.8);
     world.events.push({ type: 'prize' });
   }
   for (const item of world.loot) {

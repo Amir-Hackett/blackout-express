@@ -3,13 +3,14 @@
 import { VIEW } from './tuning-numbers.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
 import { drawTrain } from './draw-carriages.js';
-import { castGuardCones, drawDarknessAndLamplight, drawVisionCones } from './draw-lighting.js';
+import { castGuardCones, drawDarkEdgesAndSparks, drawDarknessAndLamplight, drawVisionCones } from './draw-lighting.js';
 import { drawFootstepRipples, drawGuard, drawRoofsWhileUp, drawThief, drawThrownCoins } from './draw-figures.js';
 import { drawTrackAheadStrip } from './track-ahead-strip.js';
 import { drawBottomBar, drawExitAndPrizeLabels, drawOpeningBanner, drawTipsAndMessages } from './draw-hud.js';
 import { drawCaughtScreen, drawLevelDoneScreen, drawNightEndScreen, drawPausedScreen, drawTitleScreen } from './draw-screens.js';
 import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
+import { CAMERA, cameraTransform } from './camera-follow.js';
 
 export function createRenderer(canvas) {
   const context = canvas.getContext('2d');
@@ -31,19 +32,30 @@ export function createRenderer(canvas) {
   }
 
   function drawWorld(world, levelNumber) {
+    // The world, through the camera, inside the band between the strip and the bar.
+    const camera = world.camera;
+    const [a, b, c, d, e, f] = cameraTransform(camera);
+    context.save();
+    context.beginPath();
+    context.rect(0, CAMERA.screenTop, VIEW.width, CAMERA.screenBottom - CAMERA.screenTop);
+    context.clip();
+    context.transform(a, b, c, d, e, f);
     drawScenery(context, world);
     drawTrain(context, world);
     castGuardCones(world);
-    shade.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+    const s = view.scale;
+    shade.setTransform(s * a, 0, 0, s * d, view.x + s * e, view.y + s * f);
     drawDarknessAndLamplight(context, shadeCanvas, shade, world, view);
+    drawDarkEdgesAndSparks(context, world);
     drawVisionCones(context, world);
     drawFootstepRipples(context, world);
     drawThrownCoins(context, world);
-    for (const guard of world.guards) drawGuard(context, guard, world.time);
+    for (const guard of world.guards) drawGuard(context, guard, world.time, world);
     drawRoofsWhileUp(context, world);
     drawThief(context, world);
     drawPortalArchesOverTrain(context, world);
     drawBlowingSnow(context, world);
+    context.restore();
     drawExitAndPrizeLabels(context, world);
     drawTrackAheadStrip(context, world, levelNumber);
     drawBottomBar(context, world);

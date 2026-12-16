@@ -5,9 +5,10 @@ import { LIVERIES } from './carriage-interiors.js';
 import { lampIsLit } from './lamp-snuffer.js';
 import { isDarkAt } from './tunnel-darkness.js';
 import { box, disc, roundedRect } from './paint-helpers.js';
+import { drawCoverDetail, drawFloorPattern, drawLampshade, drawWallPanelling, drawWindowFrames } from './draw-carriage-detail.js';
 
 function drawCarriageBody(context, car) {
-  const { trainTop, trainBottom, wall } = LAYOUT;
+  const { trainTop, trainBottom } = LAYOUT;
   const livery = LIVERIES[car.type];
   const h = trainBottom - trainTop;
   // Shadow on the ground, then the body with its curved ends.
@@ -21,33 +22,9 @@ function drawCarriageBody(context, car) {
   context.lineWidth = 2;
   roundedRect(context, car.x + 3, trainTop + 3, car.length - 6, h - 6, 27);
   context.stroke();
-  // The floor.
-  box(context, livery.floor, car.x + wall, trainTop + wall, car.length - wall * 2, h - wall * 2);
-  context.strokeStyle = livery.floorLine;
-  context.lineWidth = 1;
-  context.beginPath();
-  for (let y = trainTop + wall + 14; y < trainBottom - wall; y += 14) {
-    context.moveTo(car.x + wall, y);
-    context.lineTo(car.x + car.length - wall, y);
-  }
-  context.stroke();
-  // Aisle runner.
-  if (car.type !== 'tender' && car.type !== 'engine') {
-    box(context, 'rgba(120,40,40,0.25)', car.x + wall, LAYOUT.aisleY - 18, car.length - wall * 2, 36);
-  }
-}
-
-/** Windows along both sides: warm when lit, dead blue-black in a tunnel. */
-function drawWindows(context, car, dark) {
-  const { trainTop, trainBottom } = LAYOUT;
-  const count = Math.floor((car.length - 60) / 52);
-  const step = (car.length - 60) / count;
-  context.fillStyle = dark ? '#151a2a' : '#f1c46a';
-  for (let index = 0; index < count; index += 1) {
-    const x = car.x + 30 + index * step + step / 2 - 16;
-    context.fillRect(x, trainTop + 1, 32, 6);
-    context.fillRect(x, trainBottom - 7, 32, 6);
-  }
+  // The floor, patterned by the carriage's make, and its panelled walls.
+  drawFloorPattern(context, car, livery.floor);
+  drawWallPanelling(context, car, livery.trim);
 }
 
 function drawBellows(context, train) {
@@ -229,11 +206,6 @@ function drawCurtain(context, curtain) {
   }
 }
 
-function drawLampFixture(context, lamp) {
-  disc(context, '#8a6a30', lamp.x, lamp.y, 7);
-  disc(context, lampIsLit(lamp) ? '#fff2c4' : lamp.snuffed ? '#3a3a40' : '#2a2c38', lamp.x, lamp.y, 4);
-}
-
 function drawDoorsAndLadders(context, train) {
   for (const ladder of train.ladders) {
     context.strokeStyle = '#7d7a84';
@@ -342,18 +314,21 @@ export function drawTrain(context, world) {
   drawBellows(context, train);
   for (const car of train.cars) drawCarriageBody(context, car);
   drawExitPlatform(context, world);
-  for (const car of train.cars) drawWindows(context, car, isDarkAt(car.x + car.length / 2, world.line));
+  for (const car of train.cars) drawWindowFrames(context, car, (x) => isDarkAt(x, world.line));
   for (const r of train.walls) {
     if (r.kind !== 'partition') continue;
     box(context, '#5a3d28', r.x, r.y, r.w, r.h);
     box(context, 'rgba(255,230,190,0.25)', r.x, r.y, r.w, 1.5);
   }
-  for (const r of train.cover) drawCoverPiece(context, r);
+  for (const r of train.cover) {
+    drawCoverPiece(context, r);
+    drawCoverDetail(context, r);
+  }
   for (const curtain of train.curtains) drawCurtain(context, curtain);
   drawDoorsAndLadders(context, train);
   if (world.trolley) drawTeaTrolley(context, world.trolley);
   drawLoot(context, world.loot);
   drawPrize(context, world.prize, world.time);
-  for (const lamp of train.lamps) drawLampFixture(context, lamp);
+  for (const lamp of train.lamps) drawLampshade(context, lamp, lampIsLit(lamp), lamp.snuffed);
   drawPatrolRoutes(context, world);
 }

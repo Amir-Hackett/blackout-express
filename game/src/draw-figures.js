@@ -5,7 +5,8 @@ import { isFeelingAbout } from './guards-in-the-dark.js';
 import { roofDangerSeconds } from './roof-climbing.js';
 import { RIPPLE } from './tuning-numbers.js';
 import { LIVERIES } from './carriage-interiors.js';
-import { box, disc, roundedRect } from './paint-helpers.js';
+import { disc, roundedRect } from './paint-helpers.js';
+import { drawHoundFromAbove, drawPersonGuard, drawWren } from './draw-people.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 
@@ -45,93 +46,24 @@ export function drawThrownCoins(context, world) {
   }
 }
 
-function drawPersonFromAbove(context, x, y, facing, coat, cap, scale = 1) {
-  context.save();
-  context.translate(x, y);
-  context.rotate(facing);
-  context.scale(scale, scale);
-  context.fillStyle = 'rgba(0,0,0,0.45)';
-  context.beginPath();
-  context.ellipse(3, 4, 12, 15, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = coat;
-  context.beginPath();
-  context.ellipse(0, 0, 10, 15, 0, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = 'rgba(255,240,220,0.7)';
-  context.lineWidth = 1.5;
-  context.stroke();
-  disc(context, cap, 2, 0, 7.5);
-  context.restore();
-}
-
-function drawHound(context, guard) {
-  context.save();
-  context.translate(guard.x, guard.y);
-  context.rotate(guard.facing);
-  context.fillStyle = 'rgba(0,0,0,0.45)';
-  context.beginPath();
-  context.ellipse(2, 4, 17, 9, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = '#7a5d42';
-  context.beginPath();
-  context.ellipse(-2, 0, 15, 8, 0, 0, Math.PI * 2);
-  context.fill();
-  context.beginPath();
-  context.ellipse(14, 0, 7, 5.5, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = '#4a3626';
-  context.beginPath();
-  context.ellipse(12, -5, 4, 2, 0.4, 0, Math.PI * 2);
-  context.ellipse(12, 5, 4, 2, -0.4, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = '#7a5d42';
-  context.lineWidth = 3;
-  context.beginPath();
-  context.moveTo(-16, 0);
-  context.lineTo(-24, 3);
-  context.stroke();
-  context.strokeStyle = 'rgba(255,240,220,0.6)';
-  context.lineWidth = 1.2;
-  context.beginPath();
-  context.ellipse(-2, 0, 15, 8, 0, 0, Math.PI * 2);
-  context.stroke();
-  context.restore();
-  // His nose's reach, a dashed ring.
-  context.strokeStyle = 'rgba(220,180,140,0.45)';
-  context.setLineDash([4, 5]);
-  context.lineWidth = 1.5;
-  context.beginPath();
-  context.arc(guard.x, guard.y, 64, 0, Math.PI * 2);
-  context.stroke();
-  context.setLineDash([]);
-}
-
-const CAPS = { conductor: '#1c2a48', porter: '#a3302a', lamplighter: '#3a4220', inspector: '#16181e' };
-
 /** A guard, his awareness ring, his state sign, and his arms when he gropes in the dark. */
-export function drawGuard(context, guard, time) {
-  if (guard.traits.nose) drawHound(context, guard);
-  else {
-    drawPersonFromAbove(context, guard.x, guard.y, guard.facing, guard.traits.colour, CAPS[guard.kind]);
+export function drawGuard(context, guard, time, world) {
+  if (guard.traits.nose) {
+    drawHoundFromAbove(context, guard, time);
+    // His nose's reach, a dashed ring.
+    context.strokeStyle = 'rgba(220,180,140,0.45)';
+    context.setLineDash([4, 5]);
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(guard.x, guard.y, 64, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+  } else {
+    const dark = guard.inDark && !guard.match && !(guard.traits.torch && guard.tunnel);
+    drawPersonGuard(context, guard, time, dark);
     context.save();
     context.translate(guard.x, guard.y);
     context.rotate(guard.facing);
-    if (guard.kind === 'conductor') {
-      box(context, '#d9b45a', 6, -6, 3, 12);
-    } else if (guard.kind === 'lamplighter') {
-      context.strokeStyle = '#a08050';
-      context.lineWidth = 2.5;
-      context.beginPath();
-      context.moveTo(0, 8);
-      context.lineTo(24, 14);
-      context.stroke();
-      disc(context, '#ffcf70', 25, 14, 3);
-    } else if (guard.kind === 'inspector') {
-      box(context, '#d8e8ff', 10, 4, 9, 5);
-    } else if (guard.kind === 'porter') {
-      box(context, '#c9a25a', -2, -10, 4, 20);
-    }
     if (isFeelingAbout(guard)) {
       const reach = 10 + Math.abs(Math.sin(time * 4)) * 14;
       context.strokeStyle = 'rgba(255,230,200,0.8)';
@@ -174,31 +106,7 @@ export function drawGuard(context, guard, time) {
 
 /** Wren: a dark cloak with a bright ring around her, smaller when crouching, bigger on the roof. */
 export function drawThief(context, world) {
-  const thief = world.thief;
-  const time = world.time;
-  const up = thief.onRoof || thief.climbing > 0;
-  const scale = (up ? 1.25 : 1) * (thief.crouching ? 0.8 : 1);
-  const pulse = 0.5 + 0.5 * Math.sin(time * 5);
-  context.strokeStyle = `rgba(110,235,255,${0.55 + pulse * 0.35})`;
-  context.lineWidth = 3;
-  context.beginPath();
-  context.arc(thief.x, thief.y, 19 * scale + pulse * 2, 0, Math.PI * 2);
-  context.stroke();
-  drawPersonFromAbove(context, thief.x, thief.y, thief.facing, '#2b2440', '#151020', scale * 0.9);
-  context.save();
-  context.translate(thief.x, thief.y);
-  context.rotate(thief.facing);
-  context.fillStyle = '#6ee8ff';
-  context.beginPath();
-  context.moveTo(14 * scale, 0);
-  context.lineTo(8 * scale, -4 * scale);
-  context.lineTo(8 * scale, 4 * scale);
-  context.closePath();
-  context.fill();
-  context.restore();
-  if (thief.hasPrize) {
-    disc(context, '#7fe3ff', thief.x - 8, thief.y - 9, 3.5);
-  }
+  drawWren(context, world.thief, world.time);
 }
 
 /** While Wren is up top, the roofs are drawn over the train, red-edged as a tunnel nears. */

@@ -21,6 +21,11 @@ export function climbAtLadder(world) {
   const ladder = ladderWithinReach(world);
   if (ladder === null) return false;
   if (thief.onRoof && circleHitsRects(ladder.x, ladder.y, THIEF.radius, world.moveBlockers)) return false;
+  if (!thief.onRoof && roofIsDeadlySoon(world, ladder.x)) {
+    world.say('NOT UP THERE · THE TUNNEL WOULD SWEEP YOU OFF', 1.6);
+    world.events.push({ type: 'refused' });
+    return false;
+  }
   thief.onRoof = !thief.onRoof;
   thief.x = ladder.x;
   thief.y = ladder.y;
@@ -28,6 +33,14 @@ export function climbAtLadder(world) {
   thief.crouching = false;
   world.events.push({ type: thief.onRoof ? 'climb-up' : 'climb-down' });
   return true;
+}
+
+/** Seconds of roof the thief would have at x: none inside a tunnel. Under this margin, going up is refused. */
+export const ROOF_MARGIN_SECONDS = 2.5;
+
+export function roofIsDeadlySoon(world, x) {
+  const forecast = tunnelForecastAt(x, world.line);
+  return forecast.inside || forecast.seconds < ROOF_MARGIN_SECONDS;
 }
 
 /** Seconds until the next tunnel reaches a thief on the roof (Infinity when not on the roof). */
