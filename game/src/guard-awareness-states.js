@@ -9,6 +9,7 @@ import { followScentTrail, houndPicksUpTrail, houndSmellsThief } from './hound-f
 import { isDarkAt } from './tunnel-darkness.js';
 import { findLampToRelight, relightLamp } from './lamp-snuffer.js';
 import { raiseTrainAlert } from './train-alert-level.js';
+import { lanternBurns, lanternSight, tendLantern } from './brakeman-lantern.js';
 
 /** The cone this guard casts now: its reach grows with each alert step. */
 export function coneReachOf(guard, alert) {
@@ -59,6 +60,12 @@ export function measureSightGain(guard, world) {
     guard.cause = { how: torchlit ? 'torch' : 'cone', lit, near: seen.near, edge: seen.edge };
     return (0.4 + 1.5 * near) * (lit ? 1.25 : 0.8) * postureFactor(thief) * (1 - 0.45 * seen.edge);
   }
+  const byLantern = lanternSight(guard, world);
+  if (byLantern !== null) {
+    guard.sees = true;
+    guard.cause = { how: 'lantern', lit: true, near: byLantern };
+    return (0.7 + 1.4 * (1 - byLantern)) * postureFactor(thief);
+  }
   const radius = darkSightRadius(guard);
   if (radius <= 0) return 0;
   const distance = Math.hypot(thief.x - guard.x, thief.y - guard.y);
@@ -95,6 +102,7 @@ export function updateGuard(guard, world, dt) {
   guard.moving = false;
   guard.stateTime += dt;
   senseTunnelDarkness(guard, world.line, dt);
+  tendLantern(guard, world, dt);
   const pace = guard.traits.speed * (1 + ALERT.speedGrowth * world.alert) * darkWalkingShare(guard);
 
   const gain = measureSightGain(guard, world);
@@ -139,7 +147,8 @@ export function updateGuard(guard, world, dt) {
           break;
         }
       }
-      followPatrolRoute(guard, world, pace, dt);
+      // By his lantern in a tunnel, the brakeman stands his ground and watches rather than walk on.
+      if (!lanternBurns(guard)) followPatrolRoute(guard, world, pace, dt);
       break;
     }
     case 'noticed': {
@@ -196,5 +205,7 @@ export function updateGuard(guard, world, dt) {
     default:
       enterState(guard, 'patrol');
   }
-  if (guard.inDark && !guard.match) guard.facing += Math.sin(world.time * 5 + guard.x) * dt * 0.8;
+  // A blind guard's head jerks about; a brakeman by his lantern turns slowly, watching all round.
+  if (guard.lantern && !guard.lantern.snuffed && guard.state !== 'chasing') guard.facing += dt * 0.75;
+  else if (guard.inDark && !guard.match) guard.facing += Math.sin(world.time * 5 + guard.x) * dt * 0.8;
 }

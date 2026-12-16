@@ -28,7 +28,7 @@ export function darkWalkingShare(guard) {
 
 /** True while the guard is feeling about with his arms (shown as a sweep of his hands). */
 export function isFeelingAbout(guard) {
-  return guard.inDark && !guard.match && guard.darkTime > GUARD.feelAfter;
+  return guard.inDark && !guard.match && guard.darkTime > GUARD.feelAfter && !(guard.lantern && !guard.lantern.snuffed);
 }
 
 /** How far the guard can see in the dark: his match's glow, his arm's reach, or nothing yet. */

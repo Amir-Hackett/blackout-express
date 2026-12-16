@@ -108,6 +108,19 @@ export function createSoundSynth() {
             tone(523, 0.3, 'triangle', 0.1);
             tone(659, 0.5, 'triangle', 0.08);
             break;
+          case 'bang':
+            thud(0.5, 0);
+            tone(90, 0.6, 'sawtooth', 0.16, 0, 40);
+            break;
+          case 'fuse':
+            tone(5200, 0.4, 'square', 0.015, 0, 4800);
+            break;
+          case 'lantern':
+            tone(980, 0.12, 'triangle', 0.04);
+            break;
+          case 'refused':
+            tone(180, 0.15, 'square', 0.05);
+            break;
           default:
         }
       }

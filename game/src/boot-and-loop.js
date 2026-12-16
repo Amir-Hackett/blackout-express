@@ -7,13 +7,14 @@ import { createKeyboardAndMouse } from './keyboard-and-mouse.js';
 import { expandReplayScript } from './scripted-replay.js';
 import { createSoundSynth } from './sound-synth.js';
 import { screenToWorld } from './camera-follow.js';
+import { LEVELS } from './level-layouts.js';
 
 const MAX_FRAME = 0.25;
 const params = new URLSearchParams(window.location.search);
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : 1 + Math.floor(Math.random() * 100000);
 const levelParam = Number.parseInt(params.get('level') ?? '1', 10);
-const firstLevel = Math.max(0, Math.min(4, (Number.isInteger(levelParam) ? levelParam : 1) - 1));
+const firstLevel = Math.max(0, Math.min(LEVELS.length - 1, (Number.isInteger(levelParam) ? levelParam : 1) - 1));
 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');

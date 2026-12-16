@@ -61,7 +61,14 @@ export const GUARD_KINDS = {
   lamplighter: { label: 'Lamplighter', speed: 66, matchAfter: 1.4, cone: 0.95, torch: false, nose: false, colour: '#5e6b2f' },
   hound: { label: 'Hound', speed: 92, matchAfter: Infinity, cone: 0, torch: false, nose: true, colour: '#6b5440' },
   inspector: { label: 'Inspector', speed: 76, matchAfter: Infinity, cone: 1.15, torch: true, nose: false, colour: '#2b2f3a' },
+  brakeman: { label: 'Brakeman', speed: 70, matchAfter: Infinity, cone: 1, torch: false, nose: false, lantern: true, colour: '#4a3a5a' },
 };
+
+/** The brakeman's answer to the dark: he sets his lantern down and keeps a lit island around it. */
+export const LANTERN = { radius: 108, setDownSeconds: 0.7, fieldOfView: 1.9 };
+
+/** The fog signal: a railway detonator on a short fuse whose bang no tunnel's roar can drown. */
+export const FOG_SIGNAL = { fuse: 2.4, radius: 340 };
 
 /** Awareness thresholds: patrol below noticed, then investigating, then spotted at 1. */
 export const AWARENESS = {

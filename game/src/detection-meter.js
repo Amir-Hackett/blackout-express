@@ -25,6 +25,7 @@ export function readDetectionMeter(world) {
     else if (how === 'touch') words.push(`${name} FEELS YOU`);
     else if (how === 'match') words.push(`${name}'S MATCH`);
     else if (how === 'torch') words.push(`${name}'S TORCH`);
+    else if (how === 'lantern') words.push(`${name}'S LANTERN`);
     else words.push(`${name} SEES YOU`);
     if (top.cause.lit && how === 'cone') words.push('LAMPLIT');
     if (thief.running) words.push('RUNNING');
@@ -35,7 +36,7 @@ export function readDetectionMeter(world) {
     else if (top.cause.lit) remedy = 'GET OUT OF THE LIGHT · CROUCH BEHIND COVER';
     else remedy = thief.crouching ? 'BACK AWAY BEHIND COVER' : 'CROUCH (C) AND BREAK SIGHT';
   } else if (top.state === 'investigating') {
-    const seenBy = { cone: 'SEEN IN HIS CONE', match: 'SEEN BY MATCHLIGHT', touch: 'BRUSHED IN THE DARK', torch: 'CAUGHT BY TORCH', scent: 'SMELT' }[top.cause?.how];
+    const seenBy = { cone: 'SEEN IN HIS CONE', match: 'SEEN BY MATCHLIGHT', touch: 'BRUSHED IN THE DARK', torch: 'CAUGHT BY TORCH', lantern: 'SEEN BY LANTERN', scent: 'SMELT', bang: 'HE HEARD THE BANG' }[top.cause?.how];
     const goes = top.heard === 'coin' ? 'CHECKS THE COIN' : top.heard === 'footsteps' ? 'HEARD STEPS' : 'COMES TO LOOK';
     cause = seenBy && top.awareness > 0.05 ? `${seenBy} · HE ${goes}` : `${name} ${goes}`;
     remedy = 'STAY HIDDEN · HE WILL GIVE UP';

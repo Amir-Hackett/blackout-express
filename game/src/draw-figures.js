@@ -22,8 +22,9 @@ export function drawFootstepRipples(context, world) {
   }
   for (const ring of world.noises) {
     const t = ring.age / ring.life;
-    context.strokeStyle = `rgba(255,255,255,${0.85 * (1 - t)})`;
-    context.lineWidth = 3;
+    const bang = ring.source === 'bang';
+    context.strokeStyle = bang ? `rgba(255,150,70,${0.95 * (1 - t)})` : `rgba(255,255,255,${0.85 * (1 - t)})`;
+    context.lineWidth = bang ? 5 : 3;
     context.setLineDash([10, 6]);
     context.beginPath();
     context.arc(ring.x, ring.y, Math.max(4, ring.radius * Math.min(1, t * 1.6)), 0, Math.PI * 2);
@@ -32,7 +33,28 @@ export function drawFootstepRipples(context, world) {
   }
 }
 
+/** Fog signals burning down on the floor, and the ropes Wren has tied to the roof. */
+function drawFogSignalsAndRopes(context, world) {
+  for (const signal of world.fogSignals) {
+    disc(context, '#c8352a', signal.x, signal.y, 6);
+    context.fillStyle = '#e8d8b0';
+    context.fillRect(signal.x - 7, signal.y - 1.5, 14, 3);
+    const spark = 2 + Math.abs(Math.sin(world.time * 40)) * 3;
+    disc(context, '#ffe27a', signal.x + 6, signal.y - 6, spark);
+  }
+  for (const rope of world.ropes) {
+    context.strokeStyle = '#d8c090';
+    context.lineWidth = 2;
+    for (const r of [6, 3]) {
+      context.beginPath();
+      context.arc(rope.x, rope.y, r, 0, Math.PI * 2);
+      context.stroke();
+    }
+  }
+}
+
 export function drawThrownCoins(context, world) {
+  drawFogSignalsAndRopes(context, world);
   for (const coin of world.coins) {
     const lift = coin.height ?? 0;
     context.fillStyle = 'rgba(0,0,0,0.4)';

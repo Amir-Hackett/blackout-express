@@ -223,8 +223,24 @@ export function drawCoverDetail(context, r) {
   }
 }
 
+/** A brakeman's lantern set on the floor: a brass box with a glass and a bail handle. */
+function drawLanternOnFloor(context, lamp, lit) {
+  box(context, 'rgba(0,0,0,0.45)', lamp.x - 5, lamp.y - 4, 13, 13);
+  box(context, '#9a7a3a', lamp.x - 7, lamp.y - 7, 14, 14);
+  box(context, lit ? '#fff0b8' : '#2a2a30', lamp.x - 4, lamp.y - 4, 8, 8);
+  context.strokeStyle = '#d6b46a';
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(lamp.x, lamp.y - 7, 5, Math.PI, 0);
+  context.stroke();
+}
+
 /** A ceiling lamp seen from above: a fringed glass shade, glowing when lit. */
 export function drawLampshade(context, lamp, lit, snuffed) {
+  if (lamp.lantern) {
+    drawLanternOnFloor(context, lamp, lit);
+    return;
+  }
   context.fillStyle = lit ? '#f6d488' : snuffed ? '#3a3a40' : '#4a4658';
   context.beginPath();
   for (let i = 0; i < 8; i += 1) {

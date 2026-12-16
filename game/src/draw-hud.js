@@ -108,25 +108,51 @@ export function drawBottomBar(context, world) {
   for (let index = 0; index < ALERT.max; index += 1) {
     disc(context, index < world.alert ? '#ff4a3a' : '#2c3354', VIEW.width - 30 - index * 22, hudTop + 54, 8);
   }
-  let x = 930;
+  let x = 908;
   context.textAlign = 'left';
   context.font = `bold 22px ${SANS}`;
+  const count = (value, dx) => {
+    context.fillStyle = '#f4ecd8';
+    context.fillText(`${value}`, x + dx, hudTop + 52);
+  };
   drawCoinIcon(context, x, hudTop + 44);
-  context.fillStyle = '#f4ecd8';
-  context.fillText(`${world.tools.coins}`, x + 16, hudTop + 52);
-  x += 54;
+  count(world.tools.coins, 14);
+  x += 46;
   if (world.tools.snuffer) {
     drawSnufferIcon(context, x, hudTop + 44);
-    x += 40;
+    x += 36;
   }
   if (world.level.tools.keys > 0) {
     drawKeyIcon(context, x, hudTop + 44);
-    context.fillStyle = '#f4ecd8';
-    context.fillText(`${world.tools.keys}`, x + 22, hudTop + 52);
+    count(world.tools.keys, 20);
+    x += 50;
+  }
+  if (world.level.tools.ropes > 0) {
+    drawRopeIcon(context, x + 8, hudTop + 44);
+    count(world.tools.ropes, 20);
+    x += 50;
+  }
+  if (world.level.tools.fogSignals > 0) {
+    drawFogSignalIcon(context, x + 8, hudTop + 44);
+    count(world.tools.fogSignals, 20);
   }
 }
 
-/** What the key under the thief's hand would do right now. */
+function drawRopeIcon(context, x, y) {
+  context.strokeStyle = '#d8c090';
+  context.lineWidth = 2.5;
+  for (const r of [9, 5]) {
+    context.beginPath();
+    context.arc(x, y, r, 0, Math.PI * 2);
+    context.stroke();
+  }
+}
+
+function drawFogSignalIcon(context, x, y) {
+  disc(context, '#c8352a', x, y, 8);
+  box(context, '#e8d8b0', x - 9, y - 2, 18, 4);
+}
+
 /** The one next move worth making here, and never one that would end the run. */
 function contextHint(world) {
   const thief = world.thief;
@@ -134,12 +160,15 @@ function contextHint(world) {
   const roofSeconds = roofDangerSeconds(world);
   if (thief.onRoof) {
     if (ladder) return roofSeconds < 4 ? 'E · CLIMB DOWN NOW · TUNNEL COMING' : 'E · CLIMB DOWN';
-    if (roofSeconds < 5) return `TUNNEL IN ${Math.ceil(roofSeconds)}s · GET DOWN A LADDER`;
+    const rope = world.tools.ropes > 0;
+    if (roofSeconds < 5) return `TUNNEL IN ${Math.ceil(roofSeconds)}s · ${rope ? 'G · ROPE DOWN HERE' : 'GET DOWN A LADDER'}`;
     return 'ROOF IS SAFE IN OPEN COUNTRY · DOWN BEFORE THE TUNNEL';
   }
   const dark = isDarkAt(thief.x, world.line);
   if (ladder) return roofIsDeadlySoon(world, ladder.x) ? (dark ? 'IN A TUNNEL THE ROOF IS DEADLY · STAY INSIDE' : 'TUNNEL COMING · THE ROOF IS NO PLACE NOW') : 'E · CLIMB TO THE ROOF';
-  if (world.tools.snuffer && lampWithinReach(world)) return dark ? 'F · SNUFF IT NOW · IT STAYS OUT AFTER THE TUNNEL' : 'F · SNUFF THE LAMP';
+  const lamp = world.tools.snuffer ? lampWithinReach(world) : null;
+  if (lamp && lamp.lantern) return 'F · SNUFF HIS LANTERN';
+  if (lamp) return dark ? 'F · SNUFF IT NOW · IT STAYS OUT AFTER THE TUNNEL' : 'F · SNUFF THE LAMP';
   if (world.tools.keys > 0 && doorWithinReach(world)) return 'L · LOCK THE GANGWAY DOOR';
   if (!world.thief.hasPrize) return 'FIND THE PRIZE';
   return 'REACH THE EXIT';

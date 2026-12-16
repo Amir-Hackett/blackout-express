@@ -18,8 +18,9 @@ function lampLightPolygon(lamp, world) {
     const angle = (index / LAMP_RAYS) * Math.PI * 2;
     const dx = Math.cos(angle);
     const dy = Math.sin(angle);
-    const reach = castSightRay(lamp.x, lamp.y, dx, dy, LAMP.radius, world.sightBlockers);
-    points.push(lamp.x + dx * Math.min(LAMP.radius, reach + 3), lamp.y + dy * Math.min(LAMP.radius, reach + 3));
+    const radius = lamp.radius ?? LAMP.radius;
+    const reach = castSightRay(lamp.x, lamp.y, dx, dy, radius, world.sightBlockers);
+    points.push(lamp.x + dx * Math.min(radius, reach + 3), lamp.y + dy * Math.min(radius, reach + 3));
   }
   lamp.poly = points;
   lamp.polyVersion = world.blockersVersion;
@@ -78,7 +79,7 @@ function paintShade(shade, world) {
   shade.globalCompositeOperation = 'destination-out';
   for (const lamp of world.train.lamps) {
     if (!lampIsLit(lamp)) continue;
-    const g = shade.createRadialGradient(lamp.x, lamp.y, 4, lamp.x, lamp.y, LAMP.radius);
+    const g = shade.createRadialGradient(lamp.x, lamp.y, 4, lamp.x, lamp.y, lamp.radius ?? LAMP.radius);
     g.addColorStop(0, 'rgba(0,0,0,0.95)');
     g.addColorStop(0.6, 'rgba(0,0,0,0.6)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -208,7 +209,7 @@ export function drawDarknessAndLamplight(context, shadeCanvas, shade, world, vie
   context.globalCompositeOperation = 'lighter';
   for (const lamp of world.train.lamps) {
     if (!lampIsLit(lamp)) continue;
-    const g = context.createRadialGradient(lamp.x, lamp.y, 2, lamp.x, lamp.y, LAMP.radius);
+    const g = context.createRadialGradient(lamp.x, lamp.y, 2, lamp.x, lamp.y, lamp.radius ?? LAMP.radius);
     g.addColorStop(0, 'rgba(255,190,90,0.30)');
     g.addColorStop(1, 'rgba(255,170,60,0)');
     context.fillStyle = g;

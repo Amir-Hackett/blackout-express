@@ -3,7 +3,8 @@
 import { advanceLine } from './tunnel-darkness.js';
 import { darkenLampsInTunnel, pointIsLamplit, snuffNearestLamp } from './lamp-snuffer.js';
 import { moveThief } from './thief-movement.js';
-import { climbAtLadder, sweepOffRoofInTunnel } from './roof-climbing.js';
+import { climbAtLadder, climbWithRope, sweepOffRoofInTunnel } from './roof-climbing.js';
+import { burnFogSignals, plantFogSignal } from './fog-signal.js';
 import { throwCoin, flyCoins } from './thrown-coin.js';
 import { lockGangwayDoor } from './latch-key-doors.js';
 import { leaveScentTrail } from './hound-follows-scent.js';
@@ -16,7 +17,7 @@ import { followThief } from './camera-follow.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
-  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, throwAt: null };
+  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, throwAt: null };
 }
 
 export function stepWorld(world, input, dt) {
@@ -32,6 +33,9 @@ export function stepWorld(world, input, dt) {
   }
 
   if (input.climb) climbAtLadder(world);
+  if (input.rope) climbWithRope(world);
+  if (input.fog) plantFogSignal(world);
+  burnFogSignals(world, dt);
   if (input.snuff && snuffNearestLamp(world)) world.events.push({ type: 'snuff' });
   if (input.lock) lockGangwayDoor(world);
   if (input.throwAt) throwCoin(world, input.throwAt.x, input.throwAt.y);

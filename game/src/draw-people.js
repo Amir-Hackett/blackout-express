@@ -85,6 +85,22 @@ const DRAW_KIND = {
     disc(context, '#2c3216', 0, 0, 10);
     disc(context, '#3e4620', 0, 0, 6);
   },
+  brakeman(context, phase, moving, lit, carrying) {
+    shadow(context, 13, 17);
+    feet(context, '#120c16', phase, moving, 4.5);
+    // A heavy reefer jacket with a pale rim, a flat cap, and his lantern in hand until he sets it down.
+    shoulders(context, '#4a3a5a', 'rgba(225,215,240,0.8)', 10, 15);
+    context.fillStyle = '#2a2034';
+    context.fillRect(-3, -15, 4, 30);
+    disc(context, '#1a1420', 1, 0, 7.5);
+    ellipse(context, '#2e2438', 6, 0, 4, 6.5);
+    if (carrying) {
+      context.fillStyle = '#8a6a30';
+      context.fillRect(4, 12, 10, 10);
+      context.fillStyle = lit ? '#ffd890' : '#4a4038';
+      context.fillRect(6, 14, 6, 6);
+    }
+  },
   inspector(context, phase, moving, lit) {
     shadow(context, 14, 16);
     feet(context, '#06070a', phase, moving, 5);
@@ -110,7 +126,7 @@ export function drawPersonGuard(context, guard, time, dark) {
   context.rotate(guard.facing);
   context.scale(FIGURE_SCALE, FIGURE_SCALE);
   if (dark) context.globalAlpha = 0.72;
-  DRAW_KIND[guard.kind](context, phase, guard.moving, !dark || guard.traits.torch);
+  DRAW_KIND[guard.kind](context, phase, guard.moving, !dark || guard.traits.torch, !guard.lantern);
   context.restore();
   if (dark) {
     context.strokeStyle = 'rgba(140,180,255,0.55)';

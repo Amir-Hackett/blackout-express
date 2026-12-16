@@ -2,7 +2,7 @@
 // held keys and steps ("a*60", "ar*30", ".*45"), presses c e f l n p x, and t<x>_<y> to throw a coin.
 import { emptyStepInput } from './world-step.js';
 
-const PRESSES = { c: 'crouch', e: 'climb', f: 'snuff', l: 'lock', n: 'confirm', p: 'pause', x: 'restart' };
+const PRESSES = { c: 'crouch', e: 'climb', f: 'snuff', l: 'lock', g: 'rope', b: 'fog', n: 'confirm', p: 'pause', x: 'restart' };
 
 /** Turn a script into one input per step. */
 export function expandReplayScript(script) {

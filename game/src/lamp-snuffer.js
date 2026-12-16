@@ -10,14 +10,15 @@ export function lampIsLit(lamp) {
 
 /** Mark the lamps the tunnel has put out this step. */
 export function darkenLampsInTunnel(world) {
-  for (const lamp of world.train.lamps) lamp.dark = isDarkAt(lamp.x, world.line);
+  // A brakeman's lantern burns on in a tunnel: that is what it is for.
+  for (const lamp of world.train.lamps) lamp.dark = !lamp.lantern && isDarkAt(lamp.x, world.line);
 }
 
 /** True when a burning lamp shines on the point, nothing in between. */
 export function pointIsLamplit(world, x, y) {
   for (const lamp of world.train.lamps) {
     if (!lampIsLit(lamp)) continue;
-    if (Math.hypot(lamp.x - x, lamp.y - y) > LAMP.radius) continue;
+    if (Math.hypot(lamp.x - x, lamp.y - y) > (lamp.radius ?? LAMP.radius)) continue;
     if (hasLineOfSight(lamp.x, lamp.y, x, y, world.sightBlockers)) return true;
   }
   return false;

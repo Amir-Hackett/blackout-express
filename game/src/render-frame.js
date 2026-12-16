@@ -11,6 +11,7 @@ import { drawCaughtScreen, drawLevelDoneScreen, drawNightEndScreen, drawPausedSc
 import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
 import { CAMERA, cameraTransform } from './camera-follow.js';
+import { nextLegOptions } from './game-session.js';
 
 export function createRenderer(canvas) {
   const context = canvas.getContext('2d');
@@ -79,7 +80,7 @@ export function createRenderer(canvas) {
       if (session.screen === 'title') drawTitleScreen(context);
       else if (session.screen === 'paused') drawPausedScreen(context);
       else if (session.screen === 'caught') drawCaughtScreen(context, session.world, CAUGHT_RESTART_SECONDS - session.screenTime);
-      else if (session.screen === 'done') drawLevelDoneScreen(context, session.results[session.results.length - 1], session.levelIndex);
+      else if (session.screen === 'done') drawLevelDoneScreen(context, session.results[session.results.length - 1], nextLegOptions(session), session.choice);
     }
     context.restore();
   }

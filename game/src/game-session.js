@@ -1,13 +1,19 @@
 // The night as a whole: title, then each train in turn (play, pause, caught and straight back
 // aboard, results), then the night's take. One session step per fixed step, live or replayed.
 import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
-import { LEVELS } from './level-layouts.js';
+import { LINE_LEGS } from './level-layouts.js';
 import { createWorld } from './world-state.js';
 import { stepWorld } from './world-step.js';
 import { gradeLevel, totalTheNight } from './level-grades.js';
 
 export function createSession(seed, firstLevel = 0) {
-  return { seed, screen: 'title', screenTime: 0, levelIndex: firstLevel, world: createWorld(firstLevel, seed), results: [], totals: null, tries: 1 };
+  const leg = Math.max(0, LINE_LEGS.findIndex((options) => options.includes(firstLevel)));
+  return { seed, screen: 'title', screenTime: 0, levelIndex: firstLevel, legIndex: leg, choice: 0, world: createWorld(firstLevel, seed), results: [], totals: null, tries: 1 };
+}
+
+/** The trains offered for the next leg of the night, or null when the night is over. */
+export function nextLegOptions(session) {
+  return session.legIndex + 1 < LINE_LEGS.length ? LINE_LEGS[session.legIndex + 1] : null;
 }
 
 function boardTrain(session, levelIndex, retry) {
@@ -55,20 +61,28 @@ export function stepSession(session, input, dt) {
     case 'caught':
       if (session.screenTime >= CAUGHT_RESTART_SECONDS || input.restart || input.confirm) boardTrain(session, session.levelIndex, true);
       return [];
-    case 'done':
+    case 'done': {
+      // At a junction the player picks which of two trains to board next (left or right).
+      const options = nextLegOptions(session);
+      if (options && options.length > 1 && input.moveX !== 0) session.choice = input.moveX < 0 ? 0 : 1;
       if (input.confirm && session.screenTime > 0.3) {
-        if (session.levelIndex + 1 < LEVELS.length) boardTrain(session, session.levelIndex + 1, false);
-        else {
+        if (options) {
+          session.legIndex += 1;
+          boardTrain(session, options[Math.min(session.choice, options.length - 1)], false);
+          session.choice = 0;
+        } else {
           session.totals = totalTheNight(session.results);
           setScreen(session, 'night');
         }
       }
       return [];
+    }
     case 'night':
       if (input.confirm && session.screenTime > 0.5) {
         session.results = [];
         session.totals = null;
-        boardTrain(session, 0, false);
+        session.legIndex = 0;
+        boardTrain(session, LINE_LEGS[0][0], false);
       }
       return [];
     default:

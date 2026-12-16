@@ -3,7 +3,7 @@
 import { emptyStepInput } from './world-step.js';
 
 const HELD = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
-const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
+const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyG: 'rope', KeyB: 'fog', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
 
 export function createKeyboardAndMouse(canvas, view) {
   const held = new Set();
@@ -41,6 +41,8 @@ export function createKeyboardAndMouse(canvas, view) {
       input.climb = pressed.has('climb');
       input.snuff = pressed.has('snuff');
       input.lock = pressed.has('lock');
+      input.rope = pressed.has('rope');
+      input.fog = pressed.has('fog');
       input.pause = pressed.has('pause');
       input.restart = pressed.has('restart');
       input.mute = pressed.has('mute');

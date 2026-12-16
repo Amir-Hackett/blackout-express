@@ -19,7 +19,7 @@ function hash(k) {
 }
 
 function groundFor(world) {
-  return GROUNDS[world.level.id] ?? GROUNDS.sleeper;
+  return GROUNDS[world.level.ground ?? world.level.id] ?? GROUNDS.sleeper;
 }
 
 /** The first scenery item of a row spaced `spacing` apart that can be seen at the camera's left. */
