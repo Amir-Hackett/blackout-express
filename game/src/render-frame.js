@@ -13,7 +13,7 @@ import { box } from './paint-helpers.js';
 import { CAMERA, cameraTransform } from './camera-follow.js';
 import { nextLegOptions } from './game-session.js';
 
-export function createRenderer(canvas) {
+export function createRenderer(canvas, options = {}) {
   const context = canvas.getContext('2d');
   const shadeCanvas = document.createElement('canvas');
   const shade = shadeCanvas.getContext('2d');
@@ -60,7 +60,7 @@ export function createRenderer(canvas) {
     drawExitAndPrizeLabels(context, world);
     drawTrackAheadStrip(context, world, levelNumber);
     drawBottomBar(context, world);
-    drawOpeningBanner(context, world);
+    drawOpeningBanner(context, world, options.pinBanner);
     drawTipsAndMessages(context, world);
   }
 

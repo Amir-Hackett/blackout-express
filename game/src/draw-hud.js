@@ -175,10 +175,10 @@ function contextHint(world) {
 }
 
 /** The hook line and the line's totals, over the scenery as a level opens. */
-export function drawOpeningBanner(context, world) {
+export function drawOpeningBanner(context, world, pinned = false) {
   const age = world.time;
-  if (age > BANNER_SECONDS || world.levelIndex !== 0) return;
-  const alpha = Math.min(1, (BANNER_SECONDS - age) / 1.5, 0.2 + age * 2);
+  if (!pinned && (age > BANNER_SECONDS || world.levelIndex !== 0)) return;
+  const alpha = pinned ? 1 : Math.min(1, (BANNER_SECONDS - age) / 1.5, 0.2 + age * 2);
   const totals = countLineTotals();
   context.save();
   context.globalAlpha = Math.max(0, alpha);

@@ -138,7 +138,7 @@ export const LEVELS = [
     cycle: 78,
     start: [0, 300, 388],
     prize: { car: 1, rx: 250, y: 316, name: 'Railway Payroll' },
-    loot: [[0, 185, 300], [2, 180, 316], [2, 330, 480]],
+    loot: [[0, 185, 300], [2, 180, 352], [2, 330, 480]],
     exit: { side: 'rear', label: 'EXIT · UNCOUPLE' },
     guards: [
       { kind: 'brakeman', route: [[1, 40, 388, 1.5], [1, 330, 388, 1.5]] },
@@ -188,7 +188,7 @@ export const LEVELS = [
     cycle: 100,
     start: [0, 330, 388],
     prize: { car: 3, rx: 190, y: 470, name: 'Duchess\'s Pearls' },
-    loot: [[0, 192, 470], [1, 110, 346], [2, 180, 316], [3, 320, 388]],
+    loot: [[0, 192, 470], [1, 110, 346], [2, 180, 352], [3, 320, 388]],
     exit: { side: 'rear', label: 'EXIT · UNCOUPLE' },
     trolley: [1, 190, 428],
     guards: [
@@ -247,7 +247,7 @@ export const LEVELS = [
     cycle: 116,
     start: [4, -28, 388],
     prize: { car: 2, rx: 190, y: 388, name: 'The Bullion Chest' },
-    loot: [[4, 185, 290], [3, 180, 316], [3, 330, 480], [2, 60, 470], [1, 140, 270], [0, 60, 470]],
+    loot: [[4, 185, 290], [3, 180, 352], [3, 330, 480], [2, 60, 470], [1, 140, 270], [0, 60, 470]],
     exit: { side: 'front', label: 'EXIT · JUMP TO SIDING' },
     guards: [
       { kind: 'conductor', route: [[4, 40, 388, 1.2], [4, 340, 388, 1.2]] },

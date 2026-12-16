@@ -1,5 +1,6 @@
 // Boot and the one loop: input, fixed 1/60 s session steps, a painted frame. ?play=<script> (with
-// ?seed, ?level) replays to a moment and holds it for screenshots; ?hold=0 plays on live from there.
+// ?seed, ?level) replays to a moment and holds it for screenshots; ?hold=0 plays on live from there;
+// ?banner=1 holds the opening banner on screen.
 import { STEP } from './tuning-numbers.js';
 import { createSession, stepSession } from './game-session.js';
 import { createRenderer } from './render-frame.js';
@@ -19,7 +20,8 @@ const firstLevel = Math.max(0, Math.min(LEVELS.length - 1, (Number.isInteger(lev
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
 const session = createSession(seed, firstLevel);
-const renderer = createRenderer(canvas);
+// ?banner=1 keeps the opening banner (hook line and the line's totals) up on any train, for a cover.
+const renderer = createRenderer(canvas, { pinBanner: params.get('banner') === '1' });
 const sound = createSoundSynth();
 
 function announce(text) {
