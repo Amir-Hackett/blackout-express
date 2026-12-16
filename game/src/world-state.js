@@ -52,6 +52,7 @@ export function createWorld(levelIndex, seed = 1) {
     blockersVersion: 0,
     grid: null,
   };
+  world.thief.onRoof = level.start[3] === 'roof';
   collectSightBlockers(world);
   collectMovementBlockers(world);
   world.grid = buildWalkableGrid(train.span, world.moveBlockers);

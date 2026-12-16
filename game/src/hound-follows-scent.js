@@ -53,5 +53,5 @@ export function houndSmellsThief(guard, thief) {
   const distance = Math.hypot(thief.x - guard.x, thief.y - guard.y);
   if (distance > SCENT.sniffRadius) return 0;
   const near = 1 - distance / SCENT.sniffRadius;
-  return (0.5 + 1.6 * near) * (thief.crouching ? 0.6 : 1);
+  return (0.3 + 1.0 * near) * (thief.crouching ? 0.5 : 1);
 }

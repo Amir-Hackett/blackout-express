@@ -75,14 +75,22 @@ export function walkGuardToward(guard, world, tx, ty, speed, dt) {
 
 /** Walk the found path, point by point. Returns true when the path is used up. */
 export function walkGuardAlongPath(guard, world, speed, dt) {
-  while (guard.path.length > 0) {
-    const next = guard.path[0];
-    if (walkGuardToward(guard, world, next.x, next.y, speed, dt)) guard.path.shift();
-    else return false;
-    if (guard.path.length === 0) return true;
-    return false;
+  if (guard.path.length === 0) return true;
+  const next = guard.path[0];
+  const before = Math.hypot(next.x - guard.x, next.y - guard.y);
+  if (walkGuardToward(guard, world, next.x, next.y, speed, dt)) {
+    guard.path.shift();
+    guard.pathStuck = 0;
+    return guard.path.length === 0;
   }
-  return true;
+  // A point he cannot reach (a coin beside a chair): give it up after a moment and go on.
+  const gained = before - Math.hypot(next.x - guard.x, next.y - guard.y);
+  guard.pathStuck = speed > 0 && gained < speed * dt * 0.3 ? (guard.pathStuck ?? 0) + dt : 0;
+  if (guard.pathStuck > 0.8) {
+    guard.pathStuck = 0;
+    guard.path.shift();
+  }
+  return guard.path.length === 0;
 }
 
 /** One step of the guard's round at `speed` (already scaled for alert and darkness). */
@@ -104,10 +112,22 @@ export function followPatrolRoute(guard, world, speed, dt) {
     guard.heard = 'door';
     return;
   }
+  const before = Math.hypot(point.x - guard.x, point.y - guard.y);
   if (walkGuardToward(guard, world, point.x, point.y, speed, dt)) {
     guard.wait = point.wait;
     guard.waitLook = 0;
+    guard.stuckTime = 0;
     guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;
+    return;
+  }
+  // Something in the way (the tea trolley pushed into the aisle): after a moment he turns back.
+  const gained = before - Math.hypot(point.x - guard.x, point.y - guard.y);
+  guard.stuckTime = gained < speed * dt * 0.3 ? (guard.stuckTime ?? 0) + dt : 0;
+  if (guard.stuckTime > 1.2) {
+    guard.stuckTime = 0;
+    guard.routeStep = -guard.routeStep;
+    guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;
+    guard.wait = 0.8;
   }
 }
 

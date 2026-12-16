@@ -52,7 +52,7 @@ export function measureSightGain(guard, world) {
     const seen = seesPointInCone(guard, thief.x, thief.y, reach, coneHalfAngleOf(guard), blockers);
     if (seen === null) return 0;
     const inTunnel = isDarkAt(thief.x, world.line);
-    const torchlit = guard.traits.torch;
+    const torchlit = guard.traits.torch && guard.tunnel;
     const lit = (thief.lit && !inTunnel) || torchlit;
     const sightShare = inTunnel && !torchlit ? 0.22 : lit ? 1 : GUARD.shadowSightShare;
     if (seen.near > sightShare) return 0;

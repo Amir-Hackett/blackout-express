@@ -130,9 +130,9 @@ export function tenderInterior(x0, length) {
 /** The engine: the cab at its rear (left), the long boiler ahead of it with running boards either side. */
 export function engineInterior(x0, length) {
   const parts = { cover: [], partitions: [], curtains: [], lamps: [] };
-  parts.cover.push(piece(x0 + 22, 330, 34, 116, 'firebox'));
-  parts.cover.push(piece(x0 + 96, 304, length - 110, 168, 'boiler'));
-  parts.lamps.push({ x: x0 + 70, y: 280 }, { x: x0 + length - 40, y: 270 });
+  parts.cover.push(piece(x0 + 44, 330, 30, 116, 'firebox'));
+  parts.cover.push(piece(x0 + 110, 304, length - 124, 168, 'boiler'));
+  parts.lamps.push({ x: x0 + 60, y: 280 }, { x: x0 + length - 40, y: 270 });
   return parts;
 }
 

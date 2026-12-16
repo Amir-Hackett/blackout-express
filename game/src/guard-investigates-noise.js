@@ -6,7 +6,8 @@ import { isDarkAt } from './tunnel-darkness.js';
 
 /** Make a noise at (x, y) heard out to `radius`; returns how many guards came to look. */
 export function makeNoise(world, x, y, radius, source) {
-  const muffled = isDarkAt(x, world.line) ? GUARD.tunnelHearingShare : 1;
+  // The roar of a tunnel drowns footsteps, but a coin's ring carries better.
+  const muffled = isDarkAt(x, world.line) ? (source === 'coin' ? 0.65 : GUARD.tunnelHearingShare) : 1;
   const reach = radius * muffled;
   world.noises.push({ x, y, radius: reach, age: 0, life: NOISE.ringSeconds, source });
   let heard = 0;
