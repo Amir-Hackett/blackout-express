@@ -1,0 +1,55 @@
+// Live input: held keys give movement, run and nothing else; single presses (crouch, ladder,
+// snuff, lock, pause, mute, restart, confirm) and mouse clicks (throw a coin at the pointer) are
+// queued and taken once by the next fixed step, so no press is lost or counted twice.
+import { emptyStepInput } from './world-step.js';
+
+const HELD = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
+const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
+
+export function createKeyboardAndMouse(canvas, view) {
+  const held = new Set();
+  const pressed = new Set();
+  let throwAt = null;
+
+  window.addEventListener('keydown', (event) => {
+    if (HELD[event.code]) held.add(HELD[event.code]);
+    else if (PRESSED[event.code]) {
+      if (!event.repeat) pressed.add(PRESSED[event.code]);
+    } else return;
+    event.preventDefault();
+  });
+  window.addEventListener('keyup', (event) => {
+    if (HELD[event.code]) held.delete(HELD[event.code]);
+  });
+  window.addEventListener('blur', () => held.clear());
+  canvas.addEventListener('pointerdown', (event) => {
+    const ratio = window.devicePixelRatio || 1;
+    const x = (event.clientX * ratio - view.x) / view.scale;
+    const y = (event.clientY * ratio - view.y) / view.scale;
+    throwAt = { x, y };
+    pressed.add('click');
+  });
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  return {
+    /** The input for the next fixed step; single presses are used up. */
+    takeStepInput(screen) {
+      const input = emptyStepInput();
+      input.moveX = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+      input.moveY = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
+      input.run = held.has('run');
+      input.crouch = pressed.has('crouch');
+      input.climb = pressed.has('climb');
+      input.snuff = pressed.has('snuff');
+      input.lock = pressed.has('lock');
+      input.pause = pressed.has('pause');
+      input.restart = pressed.has('restart');
+      input.mute = pressed.has('mute');
+      // A click starts the game on a menu screen and throws a coin in play.
+      input.confirm = pressed.has('confirm') || (screen !== 'play' && pressed.has('click'));
+      input.throwAt = screen === 'play' && pressed.has('click') ? throwAt : null;
+      pressed.clear();
+      return input;
+    },
+  };
+}

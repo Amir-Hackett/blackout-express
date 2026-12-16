@@ -1,0 +1,90 @@
+// Builds one level's world: the train and its furniture, the line and its tunnels, the guards on
+// their rounds, the thief at the start, the prize, the tools, and the bookkeeping for grades.
+// No drawing and no browser in here, so the same world runs in a page or in a test.
+import { LAYOUT, THIEF } from './tuning-numbers.js';
+import { LEVELS } from './level-layouts.js';
+import { buildTrain, carPoint } from './train-geometry.js';
+import { createLine } from './tunnel-darkness.js';
+import { createGuard } from './guard-patrols.js';
+import { createThief } from './thief-movement.js';
+import { createTeaTrolley } from './tea-trolley-push.js';
+import { placePrizeAndLoot } from './prize-and-loot.js';
+import { collectMovementBlockers, collectSightBlockers, hasLineOfSight } from './cover-blocks-sight.js';
+import { buildWalkableGrid, findWalkingPath, markBlockedCells } from './guard-pathfinding-grid.js';
+import { createRandom } from './seeded-random.js';
+
+export function createWorld(levelIndex, seed = 1) {
+  const level = LEVELS[levelIndex];
+  const train = buildTrain(level);
+  const start = carPoint(train.cars, level.start[0], level.start[1], level.start[2]);
+  const { prize, loot } = placePrizeAndLoot(level, train.cars);
+  const world = {
+    level,
+    levelIndex,
+    random: createRandom(seed),
+    train,
+    line: createLine(level, level.frontX ?? LAYOUT.frontX),
+    thief: createThief(start.x, start.y),
+    guards: level.guards.map((spec) => createGuard(spec, train.cars)),
+    trolley: level.trolley ? createTeaTrolley(carPoint(train.cars, ...level.trolley).x, level.trolley[2]) : null,
+    prize,
+    loot,
+    tools: { ...level.tools },
+    coins: [],
+    noises: [],
+    ripples: [],
+    scent: [],
+    events: [],
+    alert: 0,
+    time: 0,
+    timesSpotted: 0,
+    lootTaken: 0,
+    coinsThrown: 0,
+    lampsSnuffed: 0,
+    status: 'play',
+    reason: '',
+    message: '',
+    messageTime: 0,
+    exitNagged: false,
+    sightBlockers: [],
+    moveBlockers: [],
+    blockersMoved: false,
+    blockersVersion: 0,
+    grid: null,
+  };
+  collectSightBlockers(world);
+  collectMovementBlockers(world);
+  world.grid = buildWalkableGrid(train.span, world.moveBlockers);
+
+  /** A guard's walking route to a point, around cover, never through a locked door. */
+  world.findPath = (fx, fy, tx, ty) => findWalkingPath(world.grid, fx, fy, tx, ty, (ax, ay, bx, by) => walkIsClear(world, ax, ay, bx, by));
+  world.say = (text, seconds) => {
+    world.message = text;
+    world.messageTime = seconds;
+  };
+  world.endRun = (status, reason) => {
+    if (world.status !== 'play') return;
+    world.status = status;
+    world.reason = reason;
+    world.events.push({ type: status });
+  };
+  world.catchThief = (guard, reason) => world.endRun('caught', reason);
+  world.refreshBlockers = () => {
+    collectSightBlockers(world);
+    collectMovementBlockers(world);
+    markBlockedCells(world.grid, world.moveBlockers);
+    world.blockersVersion += 1;
+    world.blockersMoved = false;
+  };
+  return world;
+}
+
+/** A guard-wide straight walk: clear along the centre line and both shoulders. */
+function walkIsClear(world, ax, ay, bx, by) {
+  const length = Math.hypot(bx - ax, by - ay);
+  if (length < 1) return true;
+  const nx = (-(by - ay) / length) * (THIEF.radius + 1);
+  const ny = ((bx - ax) / length) * (THIEF.radius + 1);
+  const blockers = world.moveBlockers;
+  return hasLineOfSight(ax, ay, bx, by, blockers) && hasLineOfSight(ax + nx, ay + ny, bx + nx, by + ny, blockers) && hasLineOfSight(ax - nx, ay - ny, bx - nx, by - ny, blockers);
+}

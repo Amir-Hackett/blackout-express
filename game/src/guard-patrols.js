@@ -1,0 +1,126 @@
+// Guards on their rounds: each walks a fixed loop of waypoints, pausing where the route says
+// (a porter at every lamp, a conductor at each end of his carriage) and looking about while he
+// waits. A locked gangway door on the way turns him back. The same walking code carries a guard
+// along a found path when he leaves his round.
+import { GUARD, GUARD_KINDS } from './tuning-numbers.js';
+import { carPoint } from './train-geometry.js';
+import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';
+import { turnConeToward } from './vision-cones.js';
+
+export function createGuard(spec, cars) {
+  const route = spec.route.map(([car, rx, y, wait]) => ({ ...carPoint(cars, car, rx, y), wait: wait ?? 0 }));
+  const kind = GUARD_KINDS[spec.kind];
+  return {
+    kind: spec.kind,
+    traits: kind,
+    x: route[0].x,
+    y: route[0].y,
+    facing: Math.atan2(route[1 % route.length].y - route[0].y, route[1 % route.length].x - route[0].x),
+    route,
+    routeIndex: 1 % route.length,
+    routeStep: 1,
+    wait: 0,
+    waitLook: 0,
+    state: 'patrol',
+    awareness: 0,
+    target: null,
+    path: [],
+    pathTimer: 0,
+    lastSeen: null,
+    unseenFor: 0,
+    stateTime: 0,
+    darkTime: 0,
+    inDark: false,
+    match: false,
+    cone: [],
+    stepTimer: 0,
+    moving: false,
+    cause: null,
+    sees: false,
+    heard: null,
+    relightLamp: null,
+  };
+}
+
+/** True when the straight walk from (ax, ay) to (bx, by) runs into a locked door. */
+function lockedDoorBetween(world, ax, ay, bx, by) {
+  const length = Math.hypot(bx - ax, by - ay);
+  if (length < 1) return false;
+  for (const door of world.train.doors) {
+    if (!door.locked) continue;
+    if (rayHitsRect(ax, ay, (bx - ax) / length, (by - ay) / length, door, length) < length) return true;
+  }
+  return false;
+}
+
+/** Step toward a point at `speed`, sliding around anything solid. Returns true on arrival. */
+export function walkGuardToward(guard, world, tx, ty, speed, dt) {
+  const dx = tx - guard.x;
+  const dy = ty - guard.y;
+  const distance = Math.hypot(dx, dy);
+  const stride = speed * dt;
+  if (distance <= stride || distance < 0.5) {
+    guard.x = tx;
+    guard.y = ty;
+    pushCircleOutOfRects(guard, GUARD.radius, world.moveBlockers);
+    return true;
+  }
+  guard.x += (dx / distance) * stride;
+  guard.y += (dy / distance) * stride;
+  pushCircleOutOfRects(guard, GUARD.radius, world.moveBlockers);
+  guard.moving = true;
+  turnConeToward(guard, Math.atan2(dy, dx), dt);
+  return false;
+}
+
+/** Walk the found path, point by point. Returns true when the path is used up. */
+export function walkGuardAlongPath(guard, world, speed, dt) {
+  while (guard.path.length > 0) {
+    const next = guard.path[0];
+    if (walkGuardToward(guard, world, next.x, next.y, speed, dt)) guard.path.shift();
+    else return false;
+    if (guard.path.length === 0) return true;
+    return false;
+  }
+  return true;
+}
+
+/** One step of the guard's round at `speed` (already scaled for alert and darkness). */
+export function followPatrolRoute(guard, world, speed, dt) {
+  if (guard.wait > 0) {
+    guard.wait -= dt;
+    guard.waitLook += dt;
+    // While waiting a guard looks left and right of the way he is going.
+    const next = guard.route[guard.routeIndex];
+    const ahead = Math.atan2(next.y - guard.y, next.x - guard.x);
+    turnConeToward(guard, ahead + Math.sin(guard.waitLook * 1.7) * 0.9, dt, 2.2);
+    return;
+  }
+  const point = guard.route[guard.routeIndex];
+  if (lockedDoorBetween(world, guard.x, guard.y, point.x, point.y)) {
+    guard.routeStep = -guard.routeStep;
+    guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;
+    guard.wait = 1.2;
+    guard.heard = 'door';
+    return;
+  }
+  if (walkGuardToward(guard, world, point.x, point.y, speed, dt)) {
+    guard.wait = point.wait;
+    guard.waitLook = 0;
+    guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;
+  }
+}
+
+/** The route point nearest the guard, where he picks his round up again. */
+export function nearestRoutePoint(guard) {
+  let best = 0;
+  let bestDistance = Infinity;
+  guard.route.forEach((point, index) => {
+    const d = Math.hypot(point.x - guard.x, point.y - guard.y);
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = index;
+    }
+  });
+  return best;
+}
