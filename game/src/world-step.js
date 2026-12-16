@@ -1,6 +1,5 @@
-// One fixed step of the whole game, in order: the train runs on and the dark moves, the thief acts
-// and moves, the lamps decide who is lit, the guards sense and act, coins fly, rings fade, and the
-// roof and the exit are checked. Live play and scripted replays both call exactly this.
+// One fixed step of the whole game: train and dark move, thief acts, lamps light, guards sense
+// and act, coins fly, rings fade, roof and exit are checked. Live play and replays both call this.
 import { advanceLine } from './tunnel-darkness.js';
 import { darkenLampsInTunnel, pointIsLamplit, snuffNearestLamp } from './lamp-snuffer.js';
 import { moveThief } from './thief-movement.js';

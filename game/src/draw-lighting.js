@@ -1,13 +1,12 @@
-// Light and dark, drawn so the player can see what is safe. A night shade lies over everything,
-// much deeper inside a tunnel; each burning lamp cuts a warm pool out of it, shaped by real cast
-// shadows; matches and the inspector's torch cut their own. Then the guards' cones are laid on top
-// in gold, turning orange and red as a guard grows suspicious, each one cut off by cover.
+// Light and dark: a night shade, deeper in a tunnel, with warm pools cut out by lit lamps (shadowed
+// by cover), matches and torches; then each guard's gold cone, reddening as he grows suspicious.
 import { LAMP, LAYOUT, VIEW } from './tuning-numbers.js';
 import { darkSpansOnScreen, isDarkAt } from './tunnel-darkness.js';
 import { castSightRay } from './cover-blocks-sight.js';
 import { lampIsLit } from './lamp-snuffer.js';
 import { castVisionCone } from './vision-cones.js';
 import { coneHalfAngleOf, coneIsLit, coneReachOf } from './guard-awareness-states.js';
+import { disc } from './paint-helpers.js';
 
 const LAMP_RAYS = 120;
 
@@ -60,7 +59,7 @@ function paintShade(shade, world) {
   shade.fillRect(0, stripBottom, VIEW.width, hudTop - stripBottom);
   for (const span of darkSpansOnScreen(world.line, 0, VIEW.width, [])) {
     const gradientWidth = 24;
-    shade.fillStyle = 'rgba(3,5,16,0.64)';
+    shade.fillStyle = 'rgba(3,5,16,0.52)';
     shade.fillRect(span.from, stripBottom, span.to - span.from, hudTop - stripBottom);
     // A soft edge where the dark meets the light, sweeping along the train.
     for (const [edge, dir] of [[span.from, -1], [span.to, 1]]) {
@@ -148,10 +147,7 @@ export function drawDarknessAndLamplight(context, shadeCanvas, shade, world, vie
     const g = context.createRadialGradient(guard.x, guard.y, 1, guard.x, guard.y, 84 * flicker);
     g.addColorStop(0, 'rgba(255,170,70,0.45)');
     g.addColorStop(1, 'rgba(255,120,40,0)');
-    context.fillStyle = g;
-    context.beginPath();
-    context.arc(guard.x, guard.y, 84, 0, Math.PI * 2);
-    context.fill();
+    disc(context, g, guard.x, guard.y, 84);
   }
   context.restore();
   void view;

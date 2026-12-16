@@ -1,6 +1,5 @@
-// The furniture of each kind of carriage, laid out from the carriage's left edge. Every piece is a
-// rectangle that blocks both movement and sight (cover), a partition (part of the carriage's walls),
-// a berth curtain (blocks sight, not movement) or a ceiling lamp. One function per carriage make.
+// The furniture of each carriage make, from its left edge: cover (blocks movement and sight),
+// partitions, berth curtains (block sight only) and ceiling lamps.
 import { LAYOUT } from './tuning-numbers.js';
 
 const TOP = LAYOUT.trainTop + LAYOUT.wall;

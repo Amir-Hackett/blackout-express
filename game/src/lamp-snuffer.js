@@ -1,6 +1,5 @@
-// Ceiling lamps: each lights a round patch of floor with real cast shadows, and a thief standing
-// in lamplight is seen from the full length of a cone. A tunnel puts every lamp inside it out. The
-// snuffer puts one out for good, until the lamplighter comes round to light it again.
+// Ceiling lamps light the floor with cast shadows; a thief in lamplight is seen the full length of a
+// cone. Tunnels put lamps out; the snuffer puts one out until the lamplighter relights it.
 import { LAMP, THIEF } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';

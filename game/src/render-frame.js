@@ -1,6 +1,5 @@
-// Paints one frame in layers: scenery and tunnel mountains, the train, the shade of night and
-// tunnel with its lamplight, the cones, the marks on the floor, the people, the roofs, then the
-// strip, the bar and any screen on top. The 1280x800 view is scaled to fit the window.
+// Paints one frame in layers: scenery, train, night and tunnel shade with lamplight, cones, floor
+// marks, people, roofs, then the strip, the bar and any screen. The 1280x800 view scales to fit.
 import { VIEW } from './tuning-numbers.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
 import { drawTrain } from './draw-carriages.js';
@@ -10,6 +9,7 @@ import { drawTrackAheadStrip } from './track-ahead-strip.js';
 import { drawBottomBar, drawExitAndPrizeLabels, drawOpeningBanner, drawTipsAndMessages } from './draw-hud.js';
 import { drawCaughtScreen, drawLevelDoneScreen, drawNightEndScreen, drawPausedScreen, drawTitleScreen } from './draw-screens.js';
 import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
+import { box } from './paint-helpers.js';
 
 export function createRenderer(canvas) {
   const context = canvas.getContext('2d');
@@ -54,8 +54,7 @@ export function createRenderer(canvas) {
   /** Paint the session's current screen. */
   function draw(session) {
     context.setTransform(1, 0, 0, 1, 0, 0);
-    context.fillStyle = '#05070f';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    box(context, '#05070f', 0, 0, canvas.width, canvas.height);
     context.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
     context.save();
     context.beginPath();

@@ -1,6 +1,5 @@
-// Live input: held keys give movement, run and nothing else; single presses (crouch, ladder,
-// snuff, lock, pause, mute, restart, confirm) and mouse clicks (throw a coin at the pointer) are
-// queued and taken once by the next fixed step, so no press is lost or counted twice.
+// Live input: held keys give movement and run; single presses and clicks (throw a coin at the
+// pointer) are queued and taken once by the next fixed step, so no press is lost or doubled.
 import { emptyStepInput } from './world-step.js';
 
 const HELD = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run' };

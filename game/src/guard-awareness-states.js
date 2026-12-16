@@ -1,7 +1,5 @@
-// Each guard's awareness of the thief (0 to 1) and what he does about it. Patrol -> noticed (he
-// stops and turns to look) -> investigating (he walks to where he saw something) -> spotted (the
-// alert rises a step and he gives chase). Lose him and he searches, then goes back to his round,
-// his awareness falling again: being noticed is something a player can recover from.
+// Each guard's awareness of the thief (0 to 1) and what he does about it: patrol -> noticed ->
+// investigating -> chasing (an alert step) -> searching -> back to his round. Being noticed is recoverable.
 import { ALERT, AWARENESS, GUARD } from './tuning-numbers.js';
 import { seesPointInCone, turnConeToward } from './vision-cones.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';

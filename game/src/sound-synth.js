@@ -1,6 +1,5 @@
-// Every sound made in code with Web Audio, nothing loaded: the wheels' clack over rail joints, the
-// roar of a tunnel as the dark reaches the thief, guards' footsteps panned to where they are, the
-// coin, the match, the lock, and a sting when a guard spots her. M mutes. Nothing depends on sound.
+// Every sound made with Web Audio, nothing loaded: wheel clack, tunnel roar, guards' steps panned
+// to place, coin, match, lock, and a sting when spotted. M mutes; nothing depends on sound.
 import { VIEW } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
 

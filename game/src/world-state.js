@@ -1,6 +1,5 @@
-// Builds one level's world: the train and its furniture, the line and its tunnels, the guards on
-// their rounds, the thief at the start, the prize, the tools, and the bookkeeping for grades.
-// No drawing and no browser in here, so the same world runs in a page or in a test.
+// Builds one level's world: train, line and tunnels, guards, thief, prize, tools and grade
+// bookkeeping. No drawing and no browser, so the same world runs in a page or a test.
 import { LAYOUT, THIEF } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
 import { buildTrain, carPoint } from './train-geometry.js';

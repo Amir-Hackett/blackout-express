@@ -1,7 +1,5 @@
-// What each guard does when the tunnel puts his light out. His cone goes dark and he stops,
-// feeling about within arm's reach; after a while (it differs by kind) he strikes a match, a small
-// round light he can see by and walk by, slowly. The porter never does: he waits for the light.
-// The hound needs no light at all, and the inspector's battery torch stays on.
+// When a tunnel puts his light out a guard stops and feels about, then (by kind) strikes a match he
+// can see and walk by. The porter waits for the light; the hound needs none; the inspector has a torch.
 import { GUARD } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
 

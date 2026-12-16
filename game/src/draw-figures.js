@@ -1,11 +1,11 @@
-// People and marks seen from above: each guard kind with its own cap or coat (and the hound), a
-// ring that fills with his awareness and a sign over his head for his state; Wren with a bright
-// ring so she is found at once even in the dark; footstep ripples, coin noise rings, flying coins,
-// and the roofs drawn over the train while she is up there.
-import { LAYOUT, THIEF } from './tuning-numbers.js';
+// People and marks from above: each guard kind with his awareness ring and state sign, Wren with a
+// bright ring, footstep ripples, coin rings and the roofs while she is up there.
+import { LAYOUT } from './tuning-numbers.js';
 import { isFeelingAbout } from './guards-in-the-dark.js';
 import { roofDangerSeconds } from './roof-climbing.js';
 import { RIPPLE } from './tuning-numbers.js';
+import { LIVERIES } from './carriage-interiors.js';
+import { box, disc, roundedRect } from './paint-helpers.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 
@@ -38,10 +38,7 @@ export function drawThrownCoins(context, world) {
     context.beginPath();
     context.ellipse(coin.x + 2, coin.y + 3, 5, 3, 0, 0, Math.PI * 2);
     context.fill();
-    context.fillStyle = '#ffd866';
-    context.beginPath();
-    context.arc(coin.x, coin.y - lift, 5, 0, Math.PI * 2);
-    context.fill();
+    disc(context, '#ffd866', coin.x, coin.y - lift, 5);
     context.strokeStyle = '#8a6418';
     context.lineWidth = 1;
     context.stroke();
@@ -64,10 +61,7 @@ function drawPersonFromAbove(context, x, y, facing, coat, cap, scale = 1) {
   context.strokeStyle = 'rgba(255,240,220,0.7)';
   context.lineWidth = 1.5;
   context.stroke();
-  context.fillStyle = cap;
-  context.beginPath();
-  context.arc(2, 0, 7.5, 0, Math.PI * 2);
-  context.fill();
+  disc(context, cap, 2, 0, 7.5);
   context.restore();
 }
 
@@ -95,7 +89,7 @@ function drawHound(context, guard) {
   context.lineWidth = 3;
   context.beginPath();
   context.moveTo(-16, 0);
-  context.lineTo(-24, Math.sin(Date.now() * 0) * 3 + 3);
+  context.lineTo(-24, 3);
   context.stroke();
   context.strokeStyle = 'rgba(255,240,220,0.6)';
   context.lineWidth = 1.2;
@@ -124,8 +118,7 @@ export function drawGuard(context, guard, time) {
     context.translate(guard.x, guard.y);
     context.rotate(guard.facing);
     if (guard.kind === 'conductor') {
-      context.fillStyle = '#d9b45a';
-      context.fillRect(6, -6, 3, 12);
+      box(context, '#d9b45a', 6, -6, 3, 12);
     } else if (guard.kind === 'lamplighter') {
       context.strokeStyle = '#a08050';
       context.lineWidth = 2.5;
@@ -133,16 +126,11 @@ export function drawGuard(context, guard, time) {
       context.moveTo(0, 8);
       context.lineTo(24, 14);
       context.stroke();
-      context.fillStyle = '#ffcf70';
-      context.beginPath();
-      context.arc(25, 14, 3, 0, Math.PI * 2);
-      context.fill();
+      disc(context, '#ffcf70', 25, 14, 3);
     } else if (guard.kind === 'inspector') {
-      context.fillStyle = '#d8e8ff';
-      context.fillRect(10, 4, 9, 5);
+      box(context, '#d8e8ff', 10, 4, 9, 5);
     } else if (guard.kind === 'porter') {
-      context.fillStyle = '#c9a25a';
-      context.fillRect(-2, -10, 4, 20);
+      box(context, '#c9a25a', -2, -10, 4, 20);
     }
     if (isFeelingAbout(guard)) {
       const reach = 10 + Math.abs(Math.sin(time * 4)) * 14;
@@ -156,10 +144,7 @@ export function drawGuard(context, guard, time) {
       context.stroke();
     }
     if (guard.match) {
-      context.fillStyle = '#ffd27a';
-      context.beginPath();
-      context.arc(14, 9, 3 + Math.sin(time * 30) * 0.6, 0, Math.PI * 2);
-      context.fill();
+      disc(context, '#ffd27a', 14, 9, 3 + Math.sin(time * 30) * 0.6);
     }
     context.restore();
   }
@@ -212,46 +197,36 @@ export function drawThief(context, world) {
   context.fill();
   context.restore();
   if (thief.hasPrize) {
-    context.fillStyle = '#7fe3ff';
-    context.beginPath();
-    context.arc(thief.x - 8, thief.y - 9, 3.5, 0, Math.PI * 2);
-    context.fill();
+    disc(context, '#7fe3ff', thief.x - 8, thief.y - 9, 3.5);
   }
 }
 
 /** While Wren is up top, the roofs are drawn over the train, red-edged as a tunnel nears. */
 export function drawRoofsWhileUp(context, world) {
-  if (!world.thief.onRoof && world.thief.climbing <= 0) return;
   if (!world.thief.onRoof) return;
   const danger = roofDangerSeconds(world);
   for (const car of world.train.cars) {
-    context.fillStyle = 'rgba(46,44,58,0.62)';
-    context.beginPath();
-    const r = 30;
     const x = car.x;
     const y = LAYOUT.trainTop;
     const w = car.length;
     const h = LAYOUT.trainBottom - LAYOUT.trainTop;
-    context.moveTo(x + r, y);
-    context.lineTo(x + w - r, y);
-    context.quadraticCurveTo(x + w, y, x + w, y + r);
-    context.lineTo(x + w, y + h - r);
-    context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    context.lineTo(x + r, y + h);
-    context.quadraticCurveTo(x, y + h, x, y + h - r);
-    context.lineTo(x, y + r);
-    context.quadraticCurveTo(x, y, x + r, y);
+    context.fillStyle = LIVERIES[car.type].body;
+    context.globalAlpha = 0.42;
+    roundedRect(context, x, y, w, h, 30);
     context.fill();
-    context.strokeStyle = 'rgba(150,140,170,0.35)';
+    context.globalAlpha = 1;
+    // Roof ribs, and a raised clerestory along the middle where she walks.
+    context.strokeStyle = 'rgba(220,200,160,0.22)';
     context.lineWidth = 1;
     context.beginPath();
     for (let rx = x + 20; rx < x + w - 10; rx += 24) {
-      context.moveTo(rx, y + 4);
-      context.lineTo(rx, y + h - 4);
+      context.moveTo(rx, y + 6);
+      context.lineTo(rx, y + h - 6);
     }
     context.stroke();
-    context.fillStyle = 'rgba(190,180,200,0.4)';
-    context.fillRect(x + 8, LAYOUT.aisleY - 2, w - 16, 4);
+    context.strokeStyle = 'rgba(230,210,170,0.45)';
+    context.lineWidth = 2;
+    context.strokeRect(x + 12, LAYOUT.aisleY - 34, w - 24, 68);
   }
   if (danger < 4) {
     const blink = Math.sin(world.time * 14) > 0 ? 0.9 : 0.4;
@@ -259,5 +234,4 @@ export function drawRoofsWhileUp(context, world) {
     context.lineWidth = 4;
     context.strokeRect(world.train.roof.x - 2, LAYOUT.trainTop - 2, world.train.roof.w + 4, LAYOUT.trainBottom - LAYOUT.trainTop + 4);
   }
-  void THIEF;
 }

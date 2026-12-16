@@ -1,6 +1,5 @@
-// Turns a level's carriage list into solid shapes on screen: carriage walls with gangway openings,
-// the bellows between carriages, the furniture, curtains, lamps, ladders, gangway doors and the
-// exit platform. Everything that blocks is an axis-aligned rectangle {x, y, w, h}.
+// Turns a level's carriage list into shapes: walls with gangway openings, bellows, furniture,
+// curtains, lamps, ladders, doors and the exit. Everything that blocks is a rectangle {x, y, w, h}.
 import { LAYOUT } from './tuning-numbers.js';
 import { CARRIAGE_INTERIORS } from './carriage-interiors.js';
 

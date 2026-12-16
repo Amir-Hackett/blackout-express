@@ -4,14 +4,14 @@ import { LAYOUT, VIEW } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
 import { formatClock } from './level-grades.js';
 import { HOOK_LINE } from './draw-hud.js';
+import { box, disc, write } from './paint-helpers.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 const GRADE_COLOURS = { S: '#7fe3ff', A: '#7dffb4', B: '#ffd060', C: '#ff9a70' };
 
 function veil(context, alpha) {
-  context.fillStyle = `rgba(5,8,22,${alpha})`;
-  context.fillRect(0, 0, VIEW.width, VIEW.height);
+  box(context, `rgba(5,8,22,${alpha})`, 0, 0, VIEW.width, VIEW.height);
 }
 
 function centred(context, text, y, font, colour) {
@@ -23,18 +23,13 @@ function centred(context, text, y, font, colour) {
 }
 
 function statTile(context, x, y, w, h, label, value, colour = '#f4ecd8') {
-  context.fillStyle = 'rgba(20,26,51,0.92)';
-  context.fillRect(x, y, w, h);
+  box(context, 'rgba(20,26,51,0.92)', x, y, w, h);
   context.strokeStyle = '#c9a25a';
   context.lineWidth = 2;
   context.strokeRect(x, y, w, h);
   context.textAlign = 'center';
-  context.font = `bold 20px ${SANS}`;
-  context.fillStyle = '#c9cfe6';
-  context.fillText(label, x + w / 2, y + 32);
-  context.font = `bold 46px ${SERIF}`;
-  context.fillStyle = colour;
-  context.fillText(value, x + w / 2, y + h - 22);
+  write(context, label, x + w / 2, y + 32, `bold 20px ${SANS}`, '#c9cfe6');
+  write(context, value, x + w / 2, y + h - 22, `bold 46px ${SERIF}`, colour);
 }
 
 export function drawTitleScreen(context) {
@@ -57,10 +52,8 @@ export function drawCaughtScreen(context, world, timer) {
   const g = context.createRadialGradient(VIEW.width / 2, VIEW.height / 2, 200, VIEW.width / 2, VIEW.height / 2, 760);
   g.addColorStop(0, 'rgba(60,0,0,0.25)');
   g.addColorStop(1, 'rgba(120,0,0,0.75)');
-  context.fillStyle = g;
-  context.fillRect(0, 0, VIEW.width, VIEW.height);
-  context.fillStyle = 'rgba(10,4,8,0.8)';
-  context.fillRect(VIEW.width / 2 - 360, 300, 720, 140);
+  box(context, g, 0, 0, VIEW.width, VIEW.height);
+  box(context, 'rgba(10,4,8,0.8)', VIEW.width / 2 - 360, 300, 720, 140);
   centred(context, world.reason, 362, `bold 40px ${SERIF}`, '#ffb0a0');
   centred(context, `Back aboard in ${Math.max(0, timer).toFixed(1)}s · R to go now`, 412, `bold 20px ${SANS}`, '#e8dfc4');
 }
@@ -84,14 +77,12 @@ export function drawNightEndScreen(context, results, totals) {
   const g = context.createLinearGradient(0, 0, 0, VIEW.height);
   g.addColorStop(0, '#0b1024');
   g.addColorStop(1, '#1a1430');
-  context.fillStyle = g;
-  context.fillRect(0, 0, VIEW.width, VIEW.height);
+  box(context, g, 0, 0, VIEW.width, VIEW.height);
   // Stars.
   for (let k = 0; k < 90; k += 1) {
     const x = (k * 137.5) % VIEW.width;
     const y = (k * 71.3) % 260;
-    context.fillStyle = `rgba(255,250,230,${0.25 + ((k * 13) % 7) / 12})`;
-    context.fillRect(x, y, 2, 2);
+    box(context, `rgba(255,250,230,${0.25 + ((k * 13) % 7) / 12})`, x, y, 2, 2);
   }
   centred(context, 'The Night\'s Take', 92, `bold 60px ${SERIF}`, '#f0cf7a');
   centred(context, `Blackout Express · ${HOOK_LINE}`, 132, `20px ${SERIF}`, '#c9cfe6');
@@ -138,35 +129,22 @@ export function drawNightEndScreen(context, results, totals) {
       });
     }
     const result = results[index];
-    context.fillStyle = '#141a33';
-    context.beginPath();
-    context.arc(x, y, 34, 0, Math.PI * 2);
-    context.fill();
+    disc(context, '#141a33', x, y, 34);
     context.strokeStyle = result ? GRADE_COLOURS[result.grade] : '#4a5070';
     context.lineWidth = 4;
     context.stroke();
     context.textAlign = 'center';
-    context.font = `bold 36px ${SERIF}`;
-    context.fillStyle = result ? GRADE_COLOURS[result.grade] : '#4a5070';
-    context.fillText(result ? result.grade : '·', x, y + 13);
-    context.font = `bold 20px ${SANS}`;
-    context.fillStyle = '#e8dfc4';
-    context.fillText(level.name.replace('The ', '').toUpperCase(), x, y + 70);
-    context.font = `18px ${SERIF}`;
-    context.fillStyle = '#9aa3c0';
-    context.fillText(level.station, x, y + 96);
+    write(context, result ? result.grade : '·', x, y + 13, `bold 36px ${SERIF}`, result ? GRADE_COLOURS[result.grade] : '#4a5070');
+    write(context, level.name.replace('The ', '').toUpperCase(), x, y + 70, `bold 20px ${SANS}`, '#e8dfc4');
+    write(context, level.station, x, y + 96, `18px ${SERIF}`, '#9aa3c0');
     if (result) {
       context.font = `18px ${SANS}`;
       context.fillText(`${formatClock(result.seconds)} · ${result.loot}/${result.lootTotal} loot`, x, y + 120);
     }
   });
   context.textAlign = 'center';
-  context.font = `bold 22px ${SANS}`;
-  context.fillStyle = '#c9cfe6';
-  context.fillText('NIGHT GRADE', VIEW.width / 2 - 80, 690);
-  context.font = `bold 64px ${SERIF}`;
-  context.fillStyle = GRADE_COLOURS[totals.grade];
-  context.fillText(totals.grade, VIEW.width / 2 + 40, 710);
+  write(context, 'NIGHT GRADE', VIEW.width / 2 - 80, 690, `bold 22px ${SANS}`, '#c9cfe6');
+  write(context, totals.grade, VIEW.width / 2 + 40, 710, `bold 64px ${SERIF}`, GRADE_COLOURS[totals.grade]);
   centred(context, 'ENTER · RIDE THE LINE AGAIN', 770, `bold 22px ${SANS}`, '#7dffb4');
   void LAYOUT;
 }

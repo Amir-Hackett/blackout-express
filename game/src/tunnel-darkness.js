@@ -1,6 +1,5 @@
-// The line's tunnels and where their darkness lies on the train. The train's front has travelled
-// `travelled` pixels; a point at screen x is (frontX - x) pixels behind the front, so darkness
-// enters at the engine and sweeps to the rear at the train's own speed, and leaves the same way.
+// The tunnels and where their dark lies on the train. The front has travelled `travelled` px; screen
+// x is (frontX - x) behind it, so the dark sweeps in at the engine and out at the rear at train speed.
 import { TRAIN_SPEED } from './tuning-numbers.js';
 
 /** The level's tunnels as track spans, repeated every `cycle` seconds far enough to outlast any run. */

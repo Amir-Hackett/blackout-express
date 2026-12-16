@@ -1,8 +1,8 @@
-// The country the train runs through, seen from above and scrolling past: moonlit ground, the
-// neighbouring track's rails and sleepers, telegraph poles, pines, blowing snow, and the mountains
-// the tunnels run through, with a stone portal at each tunnel mouth.
+// The country scrolling past below: moonlit ground, the next track, poles, pines, snow, and the
+// mountains the tunnels run through, with a stone portal at each mouth.
 import { LAYOUT, VIEW } from './tuning-numbers.js';
 import { darkSpansOnScreen } from './tunnel-darkness.js';
+import { box, disc } from './paint-helpers.js';
 
 const GROUNDS = {
   sleeper: { base: '#6f7f9f', speck: '#a9b8d6', accent: '#56657f', pine: '#1d2b2a', snow: true },
@@ -24,8 +24,7 @@ function groundFor(world) {
 
 function drawGround(context, world, ground) {
   const { stripBottom, hudTop } = LAYOUT;
-  context.fillStyle = ground.base;
-  context.fillRect(0, stripBottom, VIEW.width, hudTop - stripBottom);
+  box(context, ground.base, 0, stripBottom, VIEW.width, hudTop - stripBottom);
   const travelled = world.line.travelled;
   // Drifts, tussocks or ripples, scrolling with the ground.
   const spacing = 46;
@@ -64,8 +63,7 @@ function drawRailsAndSleepers(context, world) {
   const spacing = 22;
   const shift = travelled % spacing;
   for (let x = -spacing - shift; x < VIEW.width + spacing; x += spacing) context.fillRect(x, railTop - 8, 10, railBottom - railTop + 16);
-  context.fillStyle = '#9aa3b5';
-  context.fillRect(0, railTop - 2, VIEW.width, 4);
+  box(context, '#9aa3b5', 0, railTop - 2, VIEW.width, 4);
   context.fillRect(0, railBottom - 2, VIEW.width, 4);
   // The train's own line, seen beyond the ends of the train.
   const span = world.train.span;
@@ -77,8 +75,7 @@ function drawRailsAndSleepers(context, world) {
     context.clip();
     context.fillStyle = '#4a3a30';
     for (let x = -spacing - shift; x < VIEW.width + spacing; x += spacing) context.fillRect(x, 340, 10, 96);
-    context.fillStyle = '#aab3c4';
-    context.fillRect(from, 352, to - from, 4);
+    box(context, '#aab3c4', from, 352, to - from, 4);
     context.fillRect(from, 420, to - from, 4);
     context.restore();
   }
@@ -98,8 +95,7 @@ function drawPolesAndPines(context, world, ground) {
   context.stroke();
   for (let k = first; k < first + 8; k += 1) {
     const px = sceneryX(k, poleSpacing, travelled);
-    context.fillStyle = '#2b2420';
-    context.fillRect(px - 3, 188, 6, 22);
+    box(context, '#2b2420', px - 3, 188, 6, 22);
     context.fillRect(px - 12, 194, 24, 4);
   }
   // Pines in both bands, in loose clumps.
@@ -129,10 +125,7 @@ function drawPine(context, x, y, r, ground) {
   context.closePath();
   context.fill();
   if (ground.snow) {
-    context.fillStyle = 'rgba(220,230,250,0.55)';
-    context.beginPath();
-    context.arc(x - r * 0.2, y - r * 0.2, r * 0.35, 0, Math.PI * 2);
-    context.fill();
+    disc(context, 'rgba(220,230,250,0.55)', x - r * 0.2, y - r * 0.2, r * 0.35);
   }
 }
 
@@ -176,8 +169,7 @@ export function drawTunnelMountains(context, world) {
 /** A stone portal across the line at screen x: dressed blocks either side and a rim over the train. */
 function drawTunnelPortal(context, x) {
   const { trainTop, trainBottom } = LAYOUT;
-  context.fillStyle = '#5b5866';
-  context.fillRect(x - 9, trainTop - 70, 18, 66);
+  box(context, '#5b5866', x - 9, trainTop - 70, 18, 66);
   context.fillRect(x - 9, trainBottom + 4, 18, 66);
   context.strokeStyle = '#2a2833';
   context.lineWidth = 2;
@@ -191,10 +183,8 @@ export function drawPortalArchesOverTrain(context, world) {
   for (const span of spans) {
     for (const x of [span.x0, span.x1]) {
       if (x < -20 || x > VIEW.width + 20) continue;
-      context.fillStyle = 'rgba(70,68,82,0.55)';
-      context.fillRect(x - 5, LAYOUT.trainTop - 4, 10, LAYOUT.trainBottom - LAYOUT.trainTop + 8);
-      context.fillStyle = 'rgba(160,150,170,0.35)';
-      context.fillRect(x - 1, LAYOUT.trainTop - 4, 2, LAYOUT.trainBottom - LAYOUT.trainTop + 8);
+      box(context, 'rgba(70,68,82,0.55)', x - 5, LAYOUT.trainTop - 4, 10, LAYOUT.trainBottom - LAYOUT.trainTop + 8);
+      box(context, 'rgba(160,150,170,0.35)', x - 1, LAYOUT.trainTop - 4, 2, LAYOUT.trainBottom - LAYOUT.trainTop + 8);
     }
   }
 }

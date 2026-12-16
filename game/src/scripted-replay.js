@@ -1,7 +1,5 @@
-// Replays a written list of inputs through the real game loop, for play-tests and screenshots.
-// A script is comma-separated tokens: held keys and a step count ("a*60" walks left for a second,
-// "ar*30" runs left, ".*45" waits), or one-step presses: c crouch, e ladder, f snuff, l lock,
-// n enter, p pause, x restart, and t<x>_<y> to throw a coin at that point.
+// Replays a written input script through the real game loop (play-tests and screenshots). Tokens:
+// held keys and steps ("a*60", "ar*30", ".*45"), presses c e f l n p x, and t<x>_<y> to throw a coin.
 import { emptyStepInput } from './world-step.js';
 
 const PRESSES = { c: 'crouch', e: 'climb', f: 'snuff', l: 'lock', n: 'confirm', p: 'pause', x: 'restart' };

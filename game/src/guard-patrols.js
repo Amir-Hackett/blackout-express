@@ -1,7 +1,5 @@
-// Guards on their rounds: each walks a fixed loop of waypoints, pausing where the route says
-// (a porter at every lamp, a conductor at each end of his carriage) and looking about while he
-// waits. A locked gangway door on the way turns him back. The same walking code carries a guard
-// along a found path when he leaves his round.
+// Guards on their rounds: a fixed loop of waypoints with pauses, turned back by a locked door or a
+// blocked way. The same walking code carries a guard along a found path off his round.
 import { GUARD, GUARD_KINDS } from './tuning-numbers.js';
 import { carPoint } from './train-geometry.js';
 import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';

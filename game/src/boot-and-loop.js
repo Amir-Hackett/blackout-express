@@ -1,7 +1,5 @@
-// Boot and the one loop. Live: input every frame, the session advanced in fixed 1/60 s steps,
-// then a frame painted. Replay: ?play=<script> (with ?seed and ?level) runs the script through the
-// same steps at once, paints the moment it ends on, and holds there (window.__shotReady is then
-// set, for screenshots); ?hold=0 plays on live from that moment instead.
+// Boot and the one loop: input, fixed 1/60 s session steps, a painted frame. ?play=<script> (with
+// ?seed, ?level) replays to a moment and holds it for screenshots; ?hold=0 plays on live from there.
 import { STEP } from './tuning-numbers.js';
 import { createSession, stepSession } from './game-session.js';
 import { createRenderer } from './render-frame.js';

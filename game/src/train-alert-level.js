@@ -1,6 +1,5 @@
-// The train's alert: each time a guard fully spots the thief it rises a step. Every step turns the
-// lamps back up (snuffed ones are relit) and lengthens every cone; the last step rouses the whole
-// train and ends the run. A near miss that never fills the meter costs nothing.
+// The train's alert rises a step each time a guard fully spots the thief: lamps relit, cones
+// lengthened; the last step ends the run. A near miss that never fills the meter costs nothing.
 import { ALERT } from './tuning-numbers.js';
 
 export function raiseTrainAlert(world, guard) {
