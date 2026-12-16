@@ -219,6 +219,35 @@ export function drawTipsAndMessages(context, world) {
 }
 
 /** The big lit EXIT sign beside the exit platform, and a PRIZE tag over the prize. */
+/** Whether a label box on screen keeps clear of every person (by `clearance` px) and every lit cone. */
+function labelSpotClear(world, bx, by, bw, bh, clearance) {
+  const camera = world.camera;
+  for (const who of [world.thief, ...world.guards]) {
+    const q = worldToScreen(camera, who.x, who.y);
+    if (q.x > bx - clearance && q.x < bx + bw + clearance && q.y > by - clearance && q.y < by + bh + clearance) return false;
+  }
+  for (const guard of world.guards) {
+    const cone = guard.cone;
+    if (!cone || cone.length < 6) continue;
+    const poly = [];
+    for (let i = 0; i < cone.length; i += 2) poly.push(worldToScreen(camera, cone[i], cone[i + 1]));
+    for (let sx = 0; sx <= 4; sx += 1) {
+      for (let sy = 0; sy <= 2; sy += 1) {
+        const px = bx + (bw * sx) / 4;
+        const py = by + (bh * sy) / 2;
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i, i += 1) {
+          const a = poly[i];
+          const b = poly[j];
+          if (a.y > py !== b.y > py && px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+        }
+        if (inside) return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function drawExitAndPrizeLabels(context, world) {
   const camera = world.camera;
   const zone = world.train.exitZone;
@@ -233,7 +262,14 @@ export function drawExitAndPrizeLabels(context, world) {
   context.font = `bold 34px ${SANS}`;
   const w = context.measureText(label).width + 28;
   const sx = Math.min(VIEW.width - w / 2 - 6, Math.max(w / 2 + 6, at.x));
-  const y = Math.max(CAMERA.screenTop + 52, at.y - 14);
+  let y = Math.max(CAMERA.screenTop + 52, at.y - 14);
+  // Waiting at the screen's edge, the sign slides up or down the edge to keep clear of people and cones.
+  if (offLeft || offRight) {
+    const free = [0, -120, 120, -220, 220]
+      .map((dy) => Math.min(CAMERA.screenBottom - 16, Math.max(CAMERA.screenTop + 52, y + dy)))
+      .find((cy) => labelSpotClear(world, sx - w / 2, cy - 34, w, 44, 24));
+    if (free !== undefined) y = free;
+  }
   box(context, 'rgba(0,30,10,0.78)', sx - w / 2, y - 34, w, 44);
   context.shadowColor = '#4dff9a';
   context.shadowBlur = 16 * glow;
@@ -246,9 +282,17 @@ export function drawExitAndPrizeLabels(context, world) {
   if (!world.prize.taken) {
     const p = worldToScreen(camera, world.prize.x, world.prize.y);
     if (p.x < -40 || p.x > VIEW.width + 40) return;
+    // The label goes above, below, right or left of the prize, whichever first keeps clear of Wren,
+    // every guard and every cone; with no side free it fades rather than cover anyone.
+    const spots = [[p.x - 34, p.y - 58], [p.x - 34, p.y + 34], [p.x + 30, p.y - 12], [p.x - 98, p.y - 12]];
+    const free = spots.find(([bx, by]) => labelSpotClear(world, bx, by, 68, 24, 40));
+    const [bx, by] = free ?? spots[0];
+    context.save();
+    context.globalAlpha = free ? 1 : 0.25;
     context.font = `bold 18px ${SANS}`;
-    box(context, 'rgba(5,15,25,0.7)', p.x - 34, p.y - 58, 68, 24);
+    box(context, 'rgba(5,15,25,0.7)', bx, by, 68, 24);
     context.fillStyle = '#9feaff';
-    context.fillText('PRIZE', p.x, p.y - 40);
+    context.fillText('PRIZE', bx + 34, by + 18);
+    context.restore();
   }
 }
