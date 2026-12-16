@@ -35,7 +35,9 @@ export function readDetectionMeter(world) {
     else if (top.cause.lit) remedy = 'GET OUT OF THE LIGHT · CROUCH BEHIND COVER';
     else remedy = thief.crouching ? 'BACK AWAY BEHIND COVER' : 'CROUCH (C) AND BREAK SIGHT';
   } else if (top.state === 'investigating') {
-    cause = top.heard === 'coin' ? `${name} GOES TO THE COIN` : top.heard === 'footsteps' ? `${name} HEARD FOOTSTEPS` : `${name} COMES TO LOOK`;
+    const seenBy = { cone: 'SEEN IN HIS CONE', match: 'SEEN BY MATCHLIGHT', touch: 'BRUSHED IN THE DARK', torch: 'CAUGHT BY TORCH', scent: 'SMELT' }[top.cause?.how];
+    const goes = top.heard === 'coin' ? 'CHECKS THE COIN' : top.heard === 'footsteps' ? 'HEARD STEPS' : 'COMES TO LOOK';
+    cause = seenBy && top.awareness > 0.05 ? `${seenBy} · HE ${goes}` : `${name} ${goes}`;
     remedy = 'STAY HIDDEN · HE WILL GIVE UP';
   } else if (top.state === 'searching') {
     cause = `${name} IS SEARCHING`;
