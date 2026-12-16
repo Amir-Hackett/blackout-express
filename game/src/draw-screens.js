@@ -91,9 +91,18 @@ export function drawLevelDoneScreen(context, result, options, choice) {
     write(context, `${level.station} · ${level.cars.length} carriages · ${level.tunnels.length} tunnels`, x + 22, 502, `18px ${SANS}`, '#c9cfe6');
     write(context, `Guards: ${[...new Set(level.guards.map((g) => g.kind))].join(', ')}`, x + 22, 532, `18px ${SANS}`, '#c9cfe6');
     write(context, `Prize: ${level.prize.name}`, x + 22, 562, `18px ${SANS}`, '#9feaff');
-    write(context, level.tips[0].length > 44 ? `${level.tips[0].slice(0, 43)}…` : level.tips[0], x + 22, 600, `bold 18px ${SANS}`, '#ffd866');
+    // The train's first tip, wrapped to the card's width (two lines at most).
+    context.font = `bold 18px ${SANS}`;
+    const lines = [''];
+    for (const word of level.tips[0].split(' ')) {
+      const next = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${word}` : word;
+      if (context.measureText(next).width > width - 44 && lines[lines.length - 1]) lines.push(word);
+      else lines[lines.length - 1] = next;
+    }
+    lines.slice(0, 2).forEach((line, row) => write(context, line, x + 22, 594 + row * 24, `bold 18px ${SANS}`, '#ffd866'));
   });
   context.textAlign = 'center';
+  box(context, '#070a18', 0, 652, VIEW.width, 60);
   centred(context, options.length > 1 ? '← A · D →  CHOOSE  ·  ENTER · BOARD' : 'ENTER · BOARD THE BULLION SPECIAL', 690, `bold 24px ${SANS}`, '#7dffb4');
 }
 
