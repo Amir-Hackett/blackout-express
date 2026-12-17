@@ -33,8 +33,6 @@ export function isDarkAt(x, line) {
 export function darkSpansOnScreen(line, left, right, out = []) {
   out.length = 0;
   for (const span of line.spans) {
-    // Screen x where the track position equals span.start (the dark's rear edge, sweeping back
-    // along the train) and span.end (where the light returns, behind the engine as it leaves).
     const x0 = span.start - line.travelled + line.frontX;
     const x1 = span.end - line.travelled + line.frontX;
     if (x1 < left) continue;
@@ -44,10 +42,7 @@ export function darkSpansOnScreen(line, left, right, out = []) {
   return out;
 }
 
-/**
- * For the point at screen x: seconds until the dark reaches it and how long it lasts, or, inside a
- * tunnel, seconds until the light comes back.
- */
+/** Seconds until the dark reaches x and how long it lasts; in a tunnel, seconds until light. */
 export function tunnelForecastAt(x, line) {
   const at = trackPositionAt(x, line.travelled, line.frontX);
   for (const span of line.spans) {

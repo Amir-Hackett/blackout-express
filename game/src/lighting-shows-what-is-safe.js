@@ -1,12 +1,10 @@
-// Light and dark: a night shade, deeper in a tunnel, with warm pools cut out by lit lamps (shadowed
-// by cover), matches and torches; then each guard's gold cone, reddening as he grows suspicious.
+// Lighting that shows what is safe: a night shade, deeper in a tunnel, with warm pools cut out by lit
+// lamps (shadowed by cover), matches and torches, cool edge light in the dark and wheel sparks.
 import { LAMP, LAYOUT } from './tuning-numbers.js';
 import { darkSpansOnScreen, isDarkAt } from './tunnel-darkness.js';
 import { castSightRay } from './cover-blocks-sight.js';
 import { lampIsLit } from './lamp-snuffer.js';
-import { castVisionCone } from './vision-cones.js';
-import { coneHalfAngleOf, coneIsLit, coneReachOf } from './guard-awareness-states.js';
-import { box, disc } from './paint-helpers.js';
+import { box, disc, tracePolygon } from './paint-helpers.js';
 
 const LAMP_RAYS = 120;
 
@@ -27,29 +25,6 @@ function lampLightPolygon(lamp, world) {
   return points;
 }
 
-function tracePolygon(context, points) {
-  context.beginPath();
-  context.moveTo(points[0], points[1]);
-  for (let index = 2; index < points.length; index += 2) context.lineTo(points[index], points[index + 1]);
-  context.closePath();
-}
-
-/** The colour a guard's cone takes for his state: gold on his round, to red when he gives chase. */
-export function coneColourFor(guard) {
-  if (guard.traits.torch && guard.tunnel) return [200, 225, 255];
-  switch (guard.state) {
-    case 'chasing':
-      return [240, 60, 50];
-    case 'searching':
-      return [245, 110, 40];
-    case 'investigating':
-      return [250, 140, 40];
-    case 'noticed':
-      return [255, 170, 50];
-    default:
-      return [255, 204, 90];
-  }
-}
 
 /** Paint the shade layer: night, tunnels, and the holes every light source cuts. */
 function paintShade(shade, world) {
@@ -233,56 +208,3 @@ export function drawDarknessAndLamplight(context, shadeCanvas, shade, world, vie
   void view;
 }
 
-/** Cast every burning cone against the cover, ready to shade and draw. */
-export function castGuardCones(world) {
-  for (const guard of world.guards) {
-    guard.cone.length = 0;
-    if (coneIsLit(guard)) castVisionCone(guard, coneReachOf(guard, world.alert), coneHalfAngleOf(guard), world.sightBlockers);
-  }
-}
-
-/** Clip drawing to the stretches of the train outside every tunnel: a cone gives out where the dark is. */
-function clipToLitStretches(context, world) {
-  const camera = world.camera;
-  const left = camera.left - 10;
-  const right = camera.right + 10;
-  const spans = darkSpansOnScreen(world.line, left, right, []);
-  context.beginPath();
-  let from = left;
-  for (const span of spans) {
-    if (span.from > from) context.rect(from, camera.top, span.from - from, camera.height);
-    from = Math.max(from, span.to);
-  }
-  if (from < right) context.rect(from, camera.top, right - from, camera.height);
-  context.clip();
-}
-
-/** Draw every burning cone, cast by castGuardCones. */
-export function drawVisionCones(context, world) {
-  for (const guard of world.guards) {
-    if (guard.cone.length < 4) continue;
-    context.save();
-    if (!guard.traits.torch) clipToLitStretches(context, world);
-    drawOneCone(context, world, guard);
-    context.restore();
-  }
-}
-
-function drawOneCone(context, world, guard) {
-  {
-    const reach = coneReachOf(guard, world.alert);
-    const [r, g, b] = coneColourFor(guard);
-    // Seen whole-train in the plan view, cones are drawn stronger so they still read when small.
-    const boost = 1 + world.camera.plan * 0.45;
-    const gradient = context.createRadialGradient(guard.x, guard.y, 6, guard.x, guard.y, reach);
-    gradient.addColorStop(0, `rgba(${r},${g},${b},${0.55 * boost})`);
-    gradient.addColorStop(0.7, `rgba(${r},${g},${b},${0.26 * boost})`);
-    gradient.addColorStop(1, `rgba(${r},${g},${b},${0.06 * boost})`);
-    context.fillStyle = gradient;
-    tracePolygon(context, guard.cone);
-    context.fill();
-    context.strokeStyle = `rgba(${r},${g},${b},0.75)`;
-    context.lineWidth = 1.5 + world.camera.plan * 1.5;
-    context.stroke();
-  }
-}

@@ -1,20 +1,30 @@
 // Paints one frame in layers: scenery, train, night and tunnel shade with lamplight, cones, floor
 // marks, people, roofs, then the strip, the bar and any screen. The 1280x800 view scales to fit.
-import { VIEW } from './tuning-numbers.js';
+import { drawPatrolRoutes } from './draw-patrol-routes.js';
+import { drawBottomBar } from './draw-bottom-bar.js';
+import { drawCallout } from './draw-callouts.js';
+import { castGuardCones, drawVisionCones } from './draw-vision-cones.js';
+import { drawFootstepRipples } from './draw-footstep-rings.js';
+import { drawTrackAheadStrip } from './track-ahead-strip.js';
+import { drawPlanViewLabels } from './whole-train-plan-view.js';
+import { drawGuard } from './draw-guard-awareness.js';
+import { drawDarkEdgesAndSparks, drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
+import { drawExitAndPrizeLabels } from './draw-exit-and-prize-labels.js';
+import { drawRoofsWhileUp } from './draw-roofs-while-up.js';
+import { drawWren } from './draw-wren.js';
+import { drawThrownCoins } from './draw-thrown-coins.js';
+import { drawOpeningBanner } from './draw-opening-banner.js';
+import { drawTipsAndMessages } from './draw-tips-and-messages.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
 import { drawTrain } from './draw-carriages.js';
-import { castGuardCones, drawDarkEdgesAndSparks, drawDarknessAndLamplight, drawVisionCones } from './draw-lighting.js';
-import { drawFootstepRipples, drawGuard, drawRoofsWhileUp, drawThief, drawThrownCoins } from './draw-figures.js';
-import { drawTrackAheadStrip } from './track-ahead-strip.js';
-import { drawBottomBar, drawExitAndPrizeLabels, drawOpeningBanner, drawTipsAndMessages } from './draw-hud.js';
-import { drawCaughtScreen, drawLevelDoneScreen, drawNightEndScreen, drawPausedScreen, drawTitleScreen } from './draw-screens.js';
-import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
+import { drawPausedScreen, drawTitleScreen } from './draw-title-and-pause.js';
+import { drawCaughtScreen } from './draw-caught-screen.js';
+import { drawLevelDoneScreen } from './draw-level-done-screen.js';
+import { drawNightEndScreen } from './draw-night-take-screen.js';
+import { CAUGHT_RESTART_SECONDS, VIEW } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
 import { CAMERA, cameraTransform } from './camera-follow.js';
 import { nextLegOptions } from './game-session.js';
-import { drawPatrolRoutes } from './draw-patrol-routes.js';
-import { drawPlanViewLabels } from './whole-train-plan-view.js';
-import { drawCallout } from './draw-callouts.js';
 
 export function createRenderer(canvas, options = {}) {
   const context = canvas.getContext('2d');
@@ -35,7 +45,7 @@ export function createRenderer(canvas, options = {}) {
     view.y = (height - VIEW.height * view.scale) / 2;
   }
 
-  function drawWorld(world, levelNumber) {
+  function drawWorld(world, levelNumber, inPlay) {
     // The world, through the camera, inside the band between the strip and the bar.
     const camera = world.camera;
     const [a, b, c, d, e, f] = cameraTransform(camera);
@@ -57,14 +67,16 @@ export function createRenderer(canvas, options = {}) {
     drawThrownCoins(context, world);
     for (const guard of world.guards) drawGuard(context, guard, world.time, world);
     drawRoofsWhileUp(context, world);
-    drawThief(context, world);
+    drawWren(context, world.thief, world.time);
     drawPortalArchesOverTrain(context, world);
     drawBlowingSnow(context, world);
     context.restore();
     drawExitAndPrizeLabels(context, world);
-    drawPlanViewLabels(context, world);
+    if (inPlay) drawPlanViewLabels(context, world);
     drawTrackAheadStrip(context, world, levelNumber);
     drawBottomBar(context, world);
+    // Banners, tips and callouts speak to the player in play, never from under a menu's veil.
+    if (!inPlay) return;
     drawOpeningBanner(context, world, options.pinBanner);
     drawTipsAndMessages(context, world);
     drawCallout(context, world);
@@ -82,7 +94,7 @@ export function createRenderer(canvas, options = {}) {
     if (session.screen === 'night') {
       drawNightEndScreen(context, session.results, session.totals);
     } else {
-      drawWorld(session.world, session.levelIndex + 1);
+      drawWorld(session.world, session.levelIndex + 1, session.screen === 'play');
       if (session.screen === 'title') drawTitleScreen(context);
       else if (session.screen === 'paused') drawPausedScreen(context);
       else if (session.screen === 'caught') drawCaughtScreen(context, session.world, CAUGHT_RESTART_SECONDS - session.screenTime);

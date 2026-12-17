@@ -1,10 +1,10 @@
 // The night as a whole: title, then each train in turn (play, pause, caught and straight back
 // aboard, results), then the night's take. One session step per fixed step, live or replayed.
+import { stepWorld } from './world-step.js';
+import { createWorld } from './world-state.js';
+import { gradeLevel, totalTheNight } from './level-grades.js';
 import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
 import { LINE_LEGS } from './level-layouts.js';
-import { createWorld } from './world-state.js';
-import { stepWorld } from './world-step.js';
-import { gradeLevel, totalTheNight } from './level-grades.js';
 
 export function createSession(seed, firstLevel = 0) {
   const leg = Math.max(0, LINE_LEGS.findIndex((options) => options.includes(firstLevel)));

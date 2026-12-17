@@ -1,9 +1,9 @@
 // Guards on their rounds: a fixed loop of waypoints with pauses, turned back by a locked door or a
 // blocked way. The same walking code carries a guard along a found path off his round.
 import { GUARD, GUARD_KINDS } from './tuning-numbers.js';
-import { carPoint } from './train-geometry.js';
-import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';
 import { turnConeToward } from './vision-cones.js';
+import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';
+import { carPoint } from './train-geometry.js';
 
 export function createGuard(spec, cars) {
   const route = spec.route.map(([car, rx, y, wait]) => ({ ...carPoint(cars, car, rx, y), wait: wait ?? 0 }));

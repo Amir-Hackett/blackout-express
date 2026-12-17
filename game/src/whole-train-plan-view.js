@@ -4,7 +4,7 @@ import { LAYOUT, VIEW } from './tuning-numbers.js';
 import { worldToScreen } from './camera-follow.js';
 import { darkSpansOnScreen } from './tunnel-darkness.js';
 import { drawRoundTimes, roundBadgeAnchor } from './draw-patrol-routes.js';
-import { labelSpotClear } from './draw-hud.js';
+import { labelSpotClear } from './draw-exit-and-prize-labels.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 

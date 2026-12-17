@@ -1,6 +1,6 @@
 // Callouts: the first time on a train that one of the game's systems is at work around the thief,
 // it is named in one heavy line across the top of the view, so a new player learns what just happened.
-import { AWARENESS } from './tuning-numbers.js';
+import { watchNearMiss } from './near-miss-raises-the-alarm.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';
 import { isDarkAt } from './tunnel-darkness.js';
 
@@ -31,6 +31,7 @@ function guardHeardNotSeen(world) {
 
 /** One step: age the callout on screen and look for the next system to name. */
 export function updateCallouts(world, dt) {
+  const nearMiss = watchNearMiss(world);
   // The plan view shows the whole train and its own labels; callouts wait until it closes.
   if (world.camera.plan > 0.4) return;
   if (world.callout) {
@@ -38,14 +39,7 @@ export function updateCallouts(world, dt) {
     if (world.callout.age > CALLOUT_SECONDS) world.callout = null;
   }
   const thief = world.thief;
-  const top = Math.max(0, ...world.guards.map((guard) => (guard.state === 'chasing' ? 0 : guard.awareness)));
-  if (top >= AWARENESS.noticed && world.guards.some((guard) => guard.sees)) {
-    callOut(world, 'nearMiss');
-    world.nearMissPending = true;
-  } else if (world.nearMissPending && top < 0.02 && world.guards.every((guard) => guard.state === 'patrol' || guard.state === 'returning')) {
-    world.nearMissPending = false;
-    callOut(world, 'recovered');
-  }
+  if (nearMiss) callOut(world, nearMiss);
   if (world.callout) return;
   if (thief.onRoof && world.time > 1) callOut(world, 'roof');
   else if (isDarkAt(thief.x, world.line)) callOut(world, 'tunnel');

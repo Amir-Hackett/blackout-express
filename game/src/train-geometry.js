@@ -1,5 +1,4 @@
-// Turns a level's carriage list into shapes: walls with gangway openings, bellows, furniture,
-// curtains, lamps, ladders, doors and the exit. Everything that blocks is a rectangle {x, y, w, h}.
+// A level's carriages as shapes: walls, gangways, cover, curtains, lamps, ladders, doors and the exit.
 import { LAYOUT } from './tuning-numbers.js';
 import { CARRIAGE_INTERIORS } from './carriage-interiors.js';
 

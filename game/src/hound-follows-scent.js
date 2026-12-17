@@ -1,8 +1,6 @@
-// The thief leaves a scent trail on the carriage floor (never on the roof), fading after a while.
-// The hound crosses it on his round, follows it toward its freshest end, light or dark, and smells
-// a thief who is close by even behind cover. Climbing to the roof breaks the trail.
+// The hound follows the thief's fading floor scent, light or dark; the roof breaks the trail.
 import { SCENT } from './tuning-numbers.js';
-import { walkGuardToward } from './guard-patrols.js';
+import { walkGuardToward } from './patrols-you-can-learn.js';
 
 /** Drop a scent mark under the thief every so often while walking on the floor; let old ones fade. */
 export function leaveScentTrail(world, dt) {
@@ -32,10 +30,7 @@ export function houndPicksUpTrail(guard, world) {
   return freshestScentNear(world, guard.x, guard.y, SCENT.followRadius, world.time - SCENT.lifetime);
 }
 
-/**
- * Follow the trail mark by mark toward its freshest end. Returns false once the trail goes cold
- * (no newer mark within reach), when the hound casts about instead.
- */
+/** Follow the trail toward its freshest end; false once it goes cold. */
 export function followScentTrail(guard, world, speed, dt) {
   const mark = guard.target;
   if (mark === null) return false;

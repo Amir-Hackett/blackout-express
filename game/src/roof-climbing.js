@@ -40,10 +40,7 @@ function carriageAt(world, x) {
   return world.train.cars.find((car) => x > car.x + 14 && x < car.x + car.length - 14) ?? null;
 }
 
-/**
- * The rope: up through a roof vent or down over the side anywhere along a carriage, not only at
- * the gangway ladders. Each rope is used up once tied. The tunnel rule holds as it does at a ladder.
- */
+/** The rope: up or down anywhere along a carriage; the tunnel rule holds as at a ladder. */
 export function climbWithRope(world) {
   const thief = world.thief;
   if (thief.climbing > 0) return false;

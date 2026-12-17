@@ -1,8 +1,5 @@
-// The camera: the train drawn larger than the screen, followed along its length, or pulled out to the
-// whole train on boarding and in the plan view (Tab). The world keeps
-// one set of coordinates for walls, cones and drawing alike; the camera only decides which stretch
-// of it is on screen and how large. It lives in the world and moves in the fixed step, so a replay
-// lands on exactly the picture live play would show.
+// The camera: follows the thief close up, or pulls out to the whole train on boarding and on Tab.
+// It moves in the fixed step, so a replay lands on exactly the picture live play would show.
 import { LAYOUT, VIEW } from './tuning-numbers.js';
 
 export const CAMERA = {

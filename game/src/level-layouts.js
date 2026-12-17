@@ -267,10 +267,7 @@ export const LEVELS = [
   },
 ];
 
-/**
- * The night's line as legs: the first train is fixed, then at each junction the player picks one
- * of two trains, and the night ends on the Bullion Special. Indices into LEVELS.
- */
+/** The night's legs as indices into LEVELS: a choice of two at each junction. */
 export const LINE_LEGS = [[0], [1, 5], [2, 6], [3, 7], [4, 8], [9]];
 
 /** Totals counted from the data above, for the cover strip: nothing on screen claims more than this. */

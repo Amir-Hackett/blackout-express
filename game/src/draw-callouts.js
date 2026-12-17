@@ -1,7 +1,7 @@
 // Draws the callout naming a system at work: one heavy line on a dark band above the train, read at
 // a glance, with a smaller line saying what to do about it.
-import { VIEW } from './tuning-numbers.js';
 import { CALLOUT_SECONDS } from './moment-callouts.js';
+import { VIEW } from './tuning-numbers.js';
 
 const HEAVY = '"Helvetica Neue", Arial, sans-serif';
 

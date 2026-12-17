@@ -1,7 +1,7 @@
 // The guards' rounds drawn on the floor so they can be learnt by watching: faint dotted loops while
 // the camera follows the thief, bright loops with each round's time when the whole train is in view.
+import { patrolRoundSeconds } from './patrols-you-can-learn.js';
 import { disc } from './paint-helpers.js';
-import { patrolRoundSeconds } from './guard-patrols.js';
 import { worldToScreen } from './camera-follow.js';
 
 const ROUTE_GOLD = [255, 214, 120];
