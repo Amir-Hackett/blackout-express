@@ -272,15 +272,17 @@ function drawOneCone(context, world, guard) {
   {
     const reach = coneReachOf(guard, world.alert);
     const [r, g, b] = coneColourFor(guard);
+    // Seen whole-train in the plan view, cones are drawn stronger so they still read when small.
+    const boost = 1 + world.camera.plan * 0.45;
     const gradient = context.createRadialGradient(guard.x, guard.y, 6, guard.x, guard.y, reach);
-    gradient.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
-    gradient.addColorStop(0.7, `rgba(${r},${g},${b},0.26)`);
-    gradient.addColorStop(1, `rgba(${r},${g},${b},0.06)`);
+    gradient.addColorStop(0, `rgba(${r},${g},${b},${0.55 * boost})`);
+    gradient.addColorStop(0.7, `rgba(${r},${g},${b},${0.26 * boost})`);
+    gradient.addColorStop(1, `rgba(${r},${g},${b},${0.06 * boost})`);
     context.fillStyle = gradient;
     tracePolygon(context, guard.cone);
     context.fill();
     context.strokeStyle = `rgba(${r},${g},${b},0.75)`;
-    context.lineWidth = 1.5;
+    context.lineWidth = 1.5 + world.camera.plan * 1.5;
     context.stroke();
   }
 }

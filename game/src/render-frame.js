@@ -12,6 +12,9 @@ import { CAUGHT_RESTART_SECONDS } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
 import { CAMERA, cameraTransform } from './camera-follow.js';
 import { nextLegOptions } from './game-session.js';
+import { drawPatrolRoutes } from './draw-patrol-routes.js';
+import { drawPlanViewLabels } from './whole-train-plan-view.js';
+import { drawCallout } from './draw-callouts.js';
 
 export function createRenderer(canvas, options = {}) {
   const context = canvas.getContext('2d');
@@ -43,6 +46,7 @@ export function createRenderer(canvas, options = {}) {
     context.transform(a, b, c, d, e, f);
     drawScenery(context, world);
     drawTrain(context, world);
+    drawPatrolRoutes(context, world);
     castGuardCones(world);
     const s = view.scale;
     shade.setTransform(s * a, 0, 0, s * d, view.x + s * e, view.y + s * f);
@@ -58,10 +62,12 @@ export function createRenderer(canvas, options = {}) {
     drawBlowingSnow(context, world);
     context.restore();
     drawExitAndPrizeLabels(context, world);
+    drawPlanViewLabels(context, world);
     drawTrackAheadStrip(context, world, levelNumber);
     drawBottomBar(context, world);
     drawOpeningBanner(context, world, options.pinBanner);
     drawTipsAndMessages(context, world);
+    drawCallout(context, world);
   }
 
   /** Paint the session's current screen. */

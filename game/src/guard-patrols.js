@@ -40,6 +40,16 @@ export function createGuard(spec, cars) {
   };
 }
 
+/** How long one whole round takes at the guard's own pace, stops included: what a patient player learns. */
+export function patrolRoundSeconds(guard) {
+  let seconds = 0;
+  guard.route.forEach((point, index) => {
+    const next = guard.route[(index + 1) % guard.route.length];
+    seconds += Math.hypot(next.x - point.x, next.y - point.y) / guard.traits.speed + point.wait;
+  });
+  return seconds;
+}
+
 /** True when the straight walk from (ax, ay) to (bx, by) runs into a locked door. */
 function lockedDoorBetween(world, ax, ay, bx, by) {
   const length = Math.hypot(bx - ax, by - ay);

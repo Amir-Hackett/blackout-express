@@ -80,26 +80,35 @@ export function drawBottomBar(context, world) {
 
   const meter = readDetectionMeter(world);
   const colour = meterColour(meter.state);
-  drawEye(context, 40, hudTop + 38, Math.min(1, meter.value * 1.3), meter.value > 0.02 ? colour : '#7d86a6');
+  drawEye(context, 40, hudTop + 46, Math.min(1, meter.value * 1.3), meter.value > 0.02 ? colour : '#7d86a6');
   const barX = 72;
-  const barW = 300;
-  box(context, '#262c48', barX, hudTop + 24, barW, 28);
-  box(context, colour, barX, hudTop + 24, barW * meter.value, 28);
+  const barW = 304;
+  const barY = hudTop + 34;
+  box(context, '#262c48', barX, barY, barW, 26);
+  box(context, colour, barX, barY, barW * meter.value, 26);
   for (const mark of [0.3, 0.62]) {
-    box(context, '#0b1024', barX + barW * mark - 1, hudTop + 24, 2, 28);
+    box(context, '#0b1024', barX + barW * mark - 1, barY, 2, 26);
   }
   context.strokeStyle = '#c9a25a';
   context.lineWidth = 2;
-  context.strokeRect(barX, hudTop + 24, barW, 28);
+  context.strokeRect(barX, barY, barW, 26);
 
+  // The meter's title says what it is for: it fills while seen and drains once out of sight.
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
+  write(context, 'DETECTION YOU CAN RECOVER FROM', 16, hudTop + 25, `bold 18px ${SANS}`, '#e8c87a');
+  // Both lines stop short of the tools: a long one is narrowed rather than run under the icons.
+  const line = (text, y, font, fill) => {
+    context.font = font;
+    context.fillStyle = fill;
+    context.fillText(text, 392, y, 500);
+  };
   if (meter.value > 0.02 || meter.guard) {
-    write(context, meter.cause, 392, hudTop + 34, `bold 20px ${SANS}`, colour);
-    write(context, meter.remedy, 392, hudTop + 62, `18px ${SANS}`, '#c9cfe6');
+    line(meter.cause, hudTop + 34, `bold 20px ${SANS}`, colour);
+    line(meter.remedy, hudTop + 62, `18px ${SANS}`, '#c9cfe6');
   } else {
-    write(context, world.thief.onRoof ? 'ON THE ROOF · UNSEEN' : world.thief.crouching ? 'HIDDEN · CROUCHING' : 'UNSEEN', 392, hudTop + 34, `bold 20px ${SANS}`, '#8f9ac0');
-    write(context, contextHint(world), 392, hudTop + 62, `18px ${SANS}`, '#8f9ac0');
+    line(world.thief.onRoof ? 'ON THE ROOF · UNSEEN' : world.thief.crouching ? 'HIDDEN · CROUCHING' : 'UNSEEN', hudTop + 34, `bold 20px ${SANS}`, '#8f9ac0');
+    line(contextHint(world), hudTop + 62, `18px ${SANS}`, '#8f9ac0');
   }
 
   // Alert pips and tools, at the right.
@@ -177,8 +186,10 @@ function contextHint(world) {
 /** The hook line and the line's totals, over the scenery as a level opens. */
 export function drawOpeningBanner(context, world, pinned = false) {
   const age = world.time;
-  if (!pinned && (age > BANNER_SECONDS || world.levelIndex !== 0)) return;
-  const alpha = pinned ? 1 : Math.min(1, (BANNER_SECONDS - age) / 1.5, 0.2 + age * 2);
+  // The plan view carries the banner too: the hook and the line's totals head the whole train.
+  const plan = world.camera.plan > 0.6;
+  if (!pinned && !plan && (age > BANNER_SECONDS || world.levelIndex !== 0)) return;
+  const alpha = pinned ? 1 : plan ? Math.min(1, (world.camera.plan - 0.6) / 0.3) : Math.min(1, (BANNER_SECONDS - age) / 1.5, 0.2 + age * 2);
   const totals = countLineTotals();
   context.save();
   context.globalAlpha = Math.max(0, alpha);
@@ -209,8 +220,16 @@ export function drawTipsAndMessages(context, world) {
     return;
   }
   const tips = world.level.tips;
+  if (world.camera.plan > 0.6) {
+    tipCard(context, world.planView ? 'PLAN VIEW · TAB TO GO BACK TO WREN' : 'THE WHOLE TRAIN · TAB SHOWS IT AGAIN');
+    return;
+  }
   if (!tips || world.time < 2) return;
-  const tip = tips[Math.floor((world.time - 2) / 8) % tips.length];
+  tipCard(context, tips[Math.floor((world.time - 2) / 8) % tips.length]);
+}
+
+/** One line of advice in a dark card in the lower scenery band. */
+function tipCard(context, tip) {
   context.font = `bold 19px ${SANS}`;
   const w = context.measureText(tip).width + 32;
   box(context, 'rgba(8,12,30,0.72)', VIEW.width / 2 - w / 2, 656, w, 32);
@@ -220,8 +239,11 @@ export function drawTipsAndMessages(context, world) {
 
 /** The big lit EXIT sign beside the exit platform, and a PRIZE tag over the prize. */
 /** Whether a label box on screen keeps clear of every person (by `clearance` px) and every lit cone. */
-function labelSpotClear(world, bx, by, bw, bh, clearance) {
+export function labelSpotClear(world, bx, by, bw, bh, clearance) {
   const camera = world.camera;
+  for (const other of world.screenLabels ?? []) {
+    if (bx < other.x + other.w + 4 && bx + bw + 4 > other.x && by < other.y + other.h + 4 && by + bh + 4 > other.y) return false;
+  }
   for (const who of [world.thief, ...world.guards]) {
     const q = worldToScreen(camera, who.x, who.y);
     if (q.x > bx - clearance && q.x < bx + bw + clearance && q.y > by - clearance && q.y < by + bh + clearance) return false;
@@ -250,6 +272,7 @@ function labelSpotClear(world, bx, by, bw, bh, clearance) {
 
 export function drawExitAndPrizeLabels(context, world) {
   const camera = world.camera;
+  world.screenLabels = [];
   const zone = world.train.exitZone;
   const at = worldToScreen(camera, zone.x + zone.w / 2, zone.y);
   context.textAlign = 'center';
@@ -270,6 +293,8 @@ export function drawExitAndPrizeLabels(context, world) {
       .find((cy) => labelSpotClear(world, sx - w / 2, cy - 34, w, 44, 24));
     if (free !== undefined) y = free;
   }
+  // Kept for the plan view's labels, which keep clear of the sign.
+  world.screenLabels.push({ x: sx - w / 2, y: y - 34, w, h: 44 });
   box(context, 'rgba(0,30,10,0.78)', sx - w / 2, y - 34, w, 44);
   context.shadowColor = '#4dff9a';
   context.shadowBlur = 16 * glow;
@@ -290,6 +315,7 @@ export function drawExitAndPrizeLabels(context, world) {
     context.save();
     context.globalAlpha = free ? 1 : 0.25;
     context.font = `bold 18px ${SANS}`;
+    world.screenLabels.push({ x: bx, y: by, w: 68, h: 24 });
     box(context, 'rgba(5,15,25,0.7)', bx, by, 68, 24);
     context.fillStyle = '#9feaff';
     context.fillText('PRIZE', bx + 34, by + 18);

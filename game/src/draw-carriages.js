@@ -1,5 +1,5 @@
 // The train with its roofs off: bodies in each make's livery, windows, bellows, furniture drawn to
-// read as cover, the prize, loot, exit, ladders, doors and the guards' rounds.
+// read as cover, the prize, loot, exit, ladders and doors.
 import { LAYOUT } from './tuning-numbers.js';
 import { LIVERIES } from './carriage-interiors.js';
 import { lampIsLit } from './lamp-snuffer.js';
@@ -289,26 +289,6 @@ function drawExitPlatform(context, world) {
   }
 }
 
-/** Faint dotted rounds, so the guards' patrols can be learnt by watching. */
-function drawPatrolRoutes(context, world) {
-  context.save();
-  context.setLineDash([3, 7]);
-  context.lineWidth = 2;
-  for (const guard of world.guards) {
-    const route = guard.route;
-    context.strokeStyle = guard.traits.nose ? 'rgba(200,160,120,0.35)' : 'rgba(255,214,120,0.32)';
-    context.beginPath();
-    route.forEach((point, index) => (index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y)));
-    context.closePath();
-    context.stroke();
-    for (const point of route) {
-      if (point.wait <= 0) continue;
-      disc(context, 'rgba(255,214,120,0.4)', point.x, point.y, 3.5);
-    }
-  }
-  context.restore();
-}
-
 export function drawTrain(context, world) {
   const train = world.train;
   drawBellows(context, train);
@@ -330,5 +310,4 @@ export function drawTrain(context, world) {
   drawLoot(context, world.loot);
   drawPrize(context, world.prize, world.time);
   for (const lamp of train.lamps) drawLampshade(context, lamp, lampIsLit(lamp), lamp.snuffed);
-  drawPatrolRoutes(context, world);
 }
