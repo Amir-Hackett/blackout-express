@@ -20,6 +20,7 @@ export function gradeLevel(world) {
     loot: world.lootTaken,
     lootTotal: world.loot.length,
     unseen,
+    nearMisses: world.nearMissesSurvived ?? 0,
     grade,
     tries: 1,
   };
@@ -29,10 +30,11 @@ const POINTS = { S: 4, A: 3, B: 2, C: 1 };
 
 /** The night's totals over every finished level. */
 export function totalTheNight(results) {
-  const totals = { seconds: 0, spotted: 0, loot: 0, lootTotal: 0, unseen: 0, prizes: results.length, tries: 0, grade: 'C' };
+  const totals = { seconds: 0, spotted: 0, loot: 0, lootTotal: 0, unseen: 0, nearMisses: 0, prizes: results.length, tries: 0, grade: 'C' };
   let points = 0;
   for (const result of results) {
     totals.seconds += result.seconds;
+    totals.nearMisses += result.nearMisses ?? 0;
     totals.spotted += result.spotted;
     totals.loot += result.loot;
     totals.lootTotal += result.lootTotal;

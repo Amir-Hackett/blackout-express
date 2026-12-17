@@ -1,7 +1,5 @@
-// The camera: the train drawn larger than the screen, followed along its length. The world keeps
-// one set of coordinates for walls, cones and drawing alike; the camera only decides which stretch
-// of it is on screen and how large. It lives in the world and moves in the fixed step, so a replay
-// lands on exactly the picture live play would show.
+// The camera: follows the thief close up, or pulls out to the whole train on boarding and on Tab.
+// It moves in the fixed step, so a replay lands on exactly the picture live play would show.
 import { LAYOUT, VIEW } from './tuning-numbers.js';
 
 export const CAMERA = {
@@ -13,17 +11,40 @@ export const CAMERA = {
   follow: 3.2,
   /** How far ahead of the thief it looks, in the direction she is going. */
   lead: 90,
+  /** On boarding, the whole train is shown this long before the camera closes in on the thief. */
+  boardingLookSeconds: 2.6,
+  /** How quickly the camera pulls out to the whole train and back (per second). */
+  planEase: 4,
 };
 
-/** The camera for a fresh world, already centred where the thief starts. */
+/** The zoom at which the whole train, its exit platform included, fits the screen. */
+function wholeTrainZoom(world) {
+  const span = world.train.span;
+  const across = VIEW.width / (span.right - span.left + 60);
+  const down = (CAMERA.screenBottom - CAMERA.screenTop) / (LAYOUT.trainBottom - LAYOUT.trainTop + 150);
+  return Math.min(CAMERA.zoom, across, down);
+}
+
+/** Size the camera's window on the world for its current zoom, centred on the train's aisle. */
+function sizeCamera(camera) {
+  camera.width = VIEW.width / camera.zoom;
+  camera.height = (CAMERA.screenBottom - CAMERA.screenTop) / camera.zoom;
+  camera.top = LAYOUT.aisleY - camera.height / 2;
+  camera.bottom = camera.top + camera.height;
+}
+
+/** The camera for a fresh world: it opens on the whole train, then closes in on the thief. */
 export function createCamera(world) {
-  const zoom = CAMERA.zoom;
-  const width = VIEW.width / zoom;
-  const height = (CAMERA.screenBottom - CAMERA.screenTop) / zoom;
-  const camera = { zoom, width, height, top: LAYOUT.aisleY - height / 2, left: 0, lookX: world.thief.x };
-  camera.bottom = camera.top + height;
+  const wholeZoom = wholeTrainZoom(world);
+  const camera = { zoom: wholeZoom, wholeZoom, plan: 1, left: 0, lookX: world.thief.x };
+  sizeCamera(camera);
   placeCamera(camera, world, world.thief.x);
   return camera;
+}
+
+/** Whether the player is looking at the whole train: on boarding, or with the plan view held on. */
+export function wantsWholeTrain(world) {
+  return world.planView || world.time < CAMERA.boardingLookSeconds;
 }
 
 /** Set the camera's left edge to centre on x, kept within the train and its platforms. */
@@ -38,12 +59,18 @@ function placeCamera(camera, world, x) {
   camera.right = left + camera.width;
 }
 
-/** One step: ease toward the thief, looking a little ahead of where she walks. */
+/** One step: ease toward the thief, looking a little ahead of where she walks; pull out to the whole
+ * train while the plan view is on. */
 export function followThief(camera, world, dt) {
   const thief = world.thief;
   const heading = thief.moving ? Math.cos(thief.facing ?? 0) : 0;
   const goal = thief.x + heading * CAMERA.lead;
   camera.lookX += (goal - camera.lookX) * Math.min(1, dt * CAMERA.follow);
+  const planGoal = wantsWholeTrain(world) ? 1 : 0;
+  camera.plan += Math.sign(planGoal - camera.plan) * Math.min(Math.abs(planGoal - camera.plan), dt * CAMERA.planEase);
+  const eased = camera.plan * camera.plan * (3 - 2 * camera.plan);
+  camera.zoom = CAMERA.zoom + (camera.wholeZoom - CAMERA.zoom) * eased;
+  sizeCamera(camera);
   placeCamera(camera, world, camera.lookX);
 }
 

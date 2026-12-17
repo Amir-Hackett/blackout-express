@@ -4,7 +4,7 @@ import { LAYOUT, THIEF } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
 import { buildTrain, carPoint } from './train-geometry.js';
 import { createLine } from './tunnel-darkness.js';
-import { createGuard } from './guard-patrols.js';
+import { createGuard } from './patrols-you-can-learn.js';
 import { createThief } from './thief-movement.js';
 import { createTeaTrolley } from './tea-trolley-push.js';
 import { placePrizeAndLoot } from './prize-and-loot.js';
@@ -48,6 +48,7 @@ export function createWorld(levelIndex, seed = 1) {
     message: '',
     messageTime: 0,
     exitNagged: false,
+    planView: false,
     sightBlockers: [],
     moveBlockers: [],
     blockersMoved: false,

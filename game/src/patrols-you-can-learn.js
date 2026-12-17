@@ -1,9 +1,9 @@
 // Guards on their rounds: a fixed loop of waypoints with pauses, turned back by a locked door or a
 // blocked way. The same walking code carries a guard along a found path off his round.
 import { GUARD, GUARD_KINDS } from './tuning-numbers.js';
-import { carPoint } from './train-geometry.js';
-import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';
 import { turnConeToward } from './vision-cones.js';
+import { pushCircleOutOfRects, rayHitsRect } from './cover-blocks-sight.js';
+import { carPoint } from './train-geometry.js';
 
 export function createGuard(spec, cars) {
   const route = spec.route.map(([car, rx, y, wait]) => ({ ...carPoint(cars, car, rx, y), wait: wait ?? 0 }));
@@ -38,6 +38,16 @@ export function createGuard(spec, cars) {
     heard: null,
     relightLamp: null,
   };
+}
+
+/** How long one whole round takes at the guard's own pace, stops included: what a patient player learns. */
+export function patrolRoundSeconds(guard) {
+  let seconds = 0;
+  guard.route.forEach((point, index) => {
+    const next = guard.route[(index + 1) % guard.route.length];
+    seconds += Math.hypot(next.x - point.x, next.y - point.y) / guard.traits.speed + point.wait;
+  });
+  return seconds;
 }
 
 /** True when the straight walk from (ax, ay) to (bx, by) runs into a locked door. */
@@ -113,6 +123,7 @@ export function followPatrolRoute(guard, world, speed, dt) {
   const before = Math.hypot(point.x - guard.x, point.y - guard.y);
   if (walkGuardToward(guard, world, point.x, point.y, speed, dt)) {
     guard.wait = point.wait;
+    guard.waitTotal = point.wait;
     guard.waitLook = 0;
     guard.stuckTime = 0;
     guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;

@@ -1,5 +1,4 @@
-// Every tuning number of Blackout Express in one place. The screen is a fixed 1280x800 logical
-// area (scaled to the window); the train runs left to right across it, engine at the right.
+// Every tuning number in one place; a fixed 1280x800 view, the engine at the right.
 
 export const VIEW = { width: 1280, height: 800 };
 

@@ -1,6 +1,4 @@
-// Sight against solid shapes: a ray from a guard (or a lamp) stops at the first rectangle it meets.
-// The same rectangles block movement, so what hides the thief from view is exactly what the thief
-// cannot walk through, plus berth curtains, which hide without blocking.
+// Cover blocks sight: a guard's or lamp's ray stops at the first rectangle; curtains hide, never block.
 
 /** Distance along the unit ray (dx, dy) from (ox, oy) to rectangle `r`, or Infinity if it misses within `max`. */
 export function rayHitsRect(ox, oy, dx, dy, r, max) {

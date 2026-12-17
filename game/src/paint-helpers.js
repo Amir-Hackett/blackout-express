@@ -16,6 +16,14 @@ export function roundedRect(context, x, y, w, h, r) {
   context.roundRect(x, y, w, h, r);
 }
 
+/** A closed path through a flat list of x, y pairs (cones and lamp pools). */
+export function tracePolygon(context, points) {
+  context.beginPath();
+  context.moveTo(points[0], points[1]);
+  for (let index = 2; index < points.length; index += 2) context.lineTo(points[index], points[index + 1]);
+  context.closePath();
+}
+
 export function write(context, text, x, y, font, colour) {
   context.font = font;
   context.fillStyle = colour;

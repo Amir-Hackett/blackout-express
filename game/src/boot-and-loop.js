@@ -1,9 +1,9 @@
 // Boot and the one loop: input, fixed 1/60 s session steps, a painted frame. ?play=<script> (with
 // ?seed, ?level) replays to a moment and holds it for screenshots; ?hold=0 plays on live from there;
 // ?banner=1 holds the opening banner on screen.
-import { STEP } from './tuning-numbers.js';
 import { createSession, stepSession } from './game-session.js';
 import { createRenderer } from './render-frame.js';
+import { STEP } from './tuning-numbers.js';
 import { createKeyboardAndMouse } from './keyboard-and-mouse.js';
 import { expandReplayScript } from './scripted-replay.js';
 import { createSoundSynth } from './sound-synth.js';

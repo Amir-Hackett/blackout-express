@@ -1,6 +1,4 @@
-// Noise: a thrown coin landing, a thief running or walking near a guard. Every noise is a ring
-// on the floor the player can see; a guard inside it who is not already chasing turns and walks
-// over to look. Inside a tunnel the roar of the wheels drowns most of it out.
+// Noise draws guards to look: coins, running, walking close; a tunnel's roar drowns most of it.
 import { GUARD, NOISE } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
 

@@ -9,10 +9,7 @@ function piece(x, y, w, h, kind) {
   return { x, y, w, h, kind };
 }
 
-/**
- * A sleeping car: three berth compartments either side of a central aisle. `closed` lists which
- * of the six curtains are drawn (top row left to right, then bottom row).
- */
+/** A sleeping car: three berths either side of the aisle; `closed` lists the drawn curtains. */
 export function sleeperCarInterior(x0, length, closed = [true, false, true, false, true, true]) {
   const inner = x0 + LAYOUT.wall;
   const span = length - LAYOUT.wall * 2;

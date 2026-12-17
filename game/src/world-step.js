@@ -1,5 +1,9 @@
 // One fixed step of the whole game: train and dark move, thief acts, lamps light, guards sense
 // and act, coins fly, rings fade, roof and exit are checked. Live play and replays both call this.
+import { updateCallouts } from './moment-callouts.js';
+import { fadeRipplesAndRings, rippleGuardFootsteps } from './footsteps-tell-where-guards-are.js';
+import { updateGuard } from './guard-awareness-states.js';
+import { reachExitUnseen } from './exit-unseen.js';
 import { advanceLine } from './tunnel-darkness.js';
 import { darkenLampsInTunnel, pointIsLamplit, snuffNearestLamp } from './lamp-snuffer.js';
 import { moveThief } from './thief-movement.js';
@@ -10,14 +14,11 @@ import { lockGangwayDoor } from './latch-key-doors.js';
 import { leaveScentTrail } from './hound-follows-scent.js';
 import { thiefFootstepNoise } from './guard-investigates-noise.js';
 import { liftPrizeAndLoot } from './prize-and-loot.js';
-import { updateGuard } from './guard-awareness-states.js';
-import { fadeRipplesAndRings, rippleGuardFootsteps } from './footstep-ripples.js';
-import { reachExitUnseen } from './exit-unseen.js';
 import { followThief } from './camera-follow.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
-  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, throwAt: null };
+  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, throwAt: null };
 }
 
 export function stepWorld(world, input, dt) {
@@ -56,6 +57,8 @@ export function stepWorld(world, input, dt) {
   if (world.status === 'play') sweepOffRoofInTunnel(world);
   if (world.status === 'play') reachExitUnseen(world);
   if (world.messageTime > 0) world.messageTime -= dt;
+  if (world.status === 'play') updateCallouts(world, dt);
+  if (input.plan) world.planView = !world.planView;
   followThief(world.camera, world, dt);
   return world.events;
 }
