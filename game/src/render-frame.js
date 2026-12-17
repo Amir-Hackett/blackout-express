@@ -22,6 +22,7 @@ import { drawCaughtScreen } from './draw-caught-screen.js';
 import { drawLevelDoneScreen } from './draw-level-done-screen.js';
 import { drawNightEndScreen } from './draw-night-take-screen.js';
 import { CAUGHT_RESTART_SECONDS, VIEW } from './tuning-numbers.js';
+import { readDetectionMeter } from './detection-you-can-recover-from.js';
 import { box } from './paint-helpers.js';
 import { CAMERA, cameraTransform } from './camera-follow.js';
 import { nextLegOptions } from './game-session.js';
@@ -67,7 +68,7 @@ export function createRenderer(canvas, options = {}) {
     drawThrownCoins(context, world);
     for (const guard of world.guards) drawGuard(context, guard, world.time, world);
     drawRoofsWhileUp(context, world);
-    drawWren(context, world.thief, world.time);
+    drawWren(context, world.thief, world.time, readDetectionMeter(world).value);
     drawPortalArchesOverTrain(context, world);
     drawBlowingSnow(context, world);
     context.restore();

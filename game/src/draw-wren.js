@@ -3,16 +3,24 @@
 import { disc } from './paint-helpers.js';
 import { FIGURE_SCALE, ellipse, feet, shoulders } from './figure-parts.js';
 
-export function drawWren(context, thief, time) {
+/** Her ring's colour: cyan while unseen, then the meter's own amber, orange and red as she is noticed. */
+function ringColour(seen) {
+  if (seen >= 0.62) return [255, 110, 60];
+  if (seen >= 0.3) return [255, 190, 80];
+  return [120, 240, 255];
+}
+
+export function drawWren(context, thief, time, seen = 0) {
   const up = thief.onRoof || thief.climbing > 0;
   const scale = FIGURE_SCALE * (up ? 1.15 : 1) * (thief.crouching ? 0.82 : 1);
-  const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+  const pulse = 0.5 + 0.5 * Math.sin(time * (seen >= 0.3 ? 12 : 5));
+  const [rr, rg, rb] = ringColour(seen);
   const glow = context.createRadialGradient(thief.x, thief.y, 4, thief.x, thief.y, 34 * scale);
   glow.addColorStop(0, 'rgba(110,235,255,0.45)');
   glow.addColorStop(1, 'rgba(110,235,255,0)');
   disc(context, glow, thief.x, thief.y, 34 * scale);
   // The ring: dark under-stroke, bright over it, so it reads on light and dark floors alike.
-  for (const [colour, width] of [['rgba(4,10,20,0.75)', 6], [`rgba(120,240,255,${0.7 + pulse * 0.3})`, 3]]) {
+  for (const [colour, width] of [['rgba(4,10,20,0.75)', 6], [`rgba(${rr},${rg},${rb},${0.7 + pulse * 0.3})`, 3]]) {
     context.strokeStyle = colour;
     context.lineWidth = width;
     context.beginPath();

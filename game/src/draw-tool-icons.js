@@ -1,8 +1,9 @@
 // The tools in hand as small icons for the bottom bar: coin, snuffer, latch key, rope, fog signal.
+// A spent coin purse greys out, so the player sees at a glance there is none left to throw.
 import { box, disc } from './paint-helpers.js';
 
-export function drawCoinIcon(context, x, y) {
-  disc(context, '#ffd866', x, y, 10);
+export function drawCoinIcon(context, x, y, spent = false) {
+  disc(context, spent ? '#5a5a66' : '#ffd866', x, y, 10);
   context.strokeStyle = '#8a6418';
   context.lineWidth = 2;
   context.stroke();

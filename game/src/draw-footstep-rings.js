@@ -7,7 +7,9 @@ export function drawFootstepRipples(context, world) {
   for (const ripple of world.ripples) {
     const t = ripple.age / RIPPLE.lifetime;
     const radius = 6 + ripple.radius * t;
-    context.strokeStyle = ripple.thief ? `rgba(120,230,255,${0.6 * (1 - t)})` : `rgba(255,226,160,${0.75 * (1 - t)})`;
+    // Her steps cyan, a man's gold, the hound's quick patter a warmer brown: who is coming reads from the ring.
+    const fade = 1 - t;
+    context.strokeStyle = ripple.thief ? `rgba(120,230,255,${0.6 * fade})` : ripple.kind === 'hound' ? `rgba(240,170,110,${0.8 * fade})` : `rgba(255,226,160,${0.75 * fade})`;
     context.lineWidth = ripple.thief ? 1.5 : 2.2;
     context.beginPath();
     context.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);

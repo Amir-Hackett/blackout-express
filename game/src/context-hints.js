@@ -21,6 +21,6 @@ export function contextHint(world) {
   if (lamp && lamp.lantern) return 'F · SNUFF HIS LANTERN';
   if (lamp) return dark ? 'F · SNUFF IT NOW · IT STAYS OUT AFTER THE TUNNEL' : 'F · SNUFF THE LAMP';
   if (world.tools.keys > 0 && doorWithinReach(world)) return 'L · LOCK THE GANGWAY DOOR';
-  if (!world.thief.hasPrize) return 'FIND THE PRIZE';
-  return 'REACH THE EXIT';
+  if (!world.thief.hasPrize) return 'FIND THE PRIZE · TAB SHOWS EVERY ROUND';
+  return 'REACH THE EXIT UNSEEN';
 }

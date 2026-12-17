@@ -123,6 +123,7 @@ export function followPatrolRoute(guard, world, speed, dt) {
   const before = Math.hypot(point.x - guard.x, point.y - guard.y);
   if (walkGuardToward(guard, world, point.x, point.y, speed, dt)) {
     guard.wait = point.wait;
+    guard.waitTotal = point.wait;
     guard.waitLook = 0;
     guard.stuckTime = 0;
     guard.routeIndex = (guard.routeIndex + guard.routeStep + guard.route.length) % guard.route.length;

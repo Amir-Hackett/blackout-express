@@ -36,5 +36,13 @@ export function drawRoofsWhileUp(context, world) {
     context.strokeStyle = `rgba(255,70,60,${blink})`;
     context.lineWidth = 4;
     context.strokeRect(world.train.roof.x - 2, LAYOUT.trainTop - 2, world.train.roof.w + 4, LAYOUT.trainBottom - LAYOUT.trainTop + 4);
+    // The ways down light up green: every gangway ladder, so a near miss with the tunnel can be survived.
+    context.strokeStyle = `rgba(125,255,180,${0.5 + blink * 0.5})`;
+    context.lineWidth = 3;
+    for (const ladder of world.train.ladders) {
+      context.beginPath();
+      context.arc(ladder.x, ladder.y, 16, 0, Math.PI * 2);
+      context.stroke();
+    }
   }
 }

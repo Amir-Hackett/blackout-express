@@ -49,7 +49,9 @@ export function drawExitAndPrizeLabels(context, world) {
   // Off screen, the sign waits at the screen's edge with an arrow toward the exit.
   const offLeft = at.x < 70;
   const offRight = at.x > VIEW.width - 70;
-  const label = offLeft ? '‹ EXIT' : offRight ? 'EXIT ›' : 'EXIT';
+  // With the prize in hand the sign says so: the exit is all that is left.
+  const word = world.thief.hasPrize ? 'EXIT · GO' : 'EXIT';
+  const label = offLeft ? `‹ ${word}` : offRight ? `${word} ›` : word;
   context.font = `bold 34px ${SANS}`;
   const w = context.measureText(label).width + 28;
   const sx = Math.min(VIEW.width - w / 2 - 6, Math.max(w / 2 + 6, at.x));

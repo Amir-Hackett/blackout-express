@@ -72,4 +72,11 @@ function drawOneCone(context, world, guard) {
   context.strokeStyle = `rgba(${r},${g},${b},0.75)`;
   context.lineWidth = 1.5 + world.camera.plan * 1.5;
   context.stroke();
+  // A cone that has the thief in it flares at its edge, pulsing, so the player knows which one to break.
+  if (guard.sees) {
+    const pulse = 0.55 + 0.45 * Math.sin(world.time * 14);
+    context.strokeStyle = `rgba(255,${Math.round(120 + 80 * pulse)},90,${0.6 + 0.4 * pulse})`;
+    context.lineWidth = 4;
+    context.stroke();
+  }
 }

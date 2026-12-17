@@ -3,7 +3,7 @@
 // lamplighter's broad hat and long lamp pole, the brakeman's reefer jacket and lantern, the
 // inspector's bowler, long coat and torch. Feet step when they walk.
 import { disc } from './paint-helpers.js';
-import { FIGURE_SCALE, ellipse, feet, shadow, shoulders } from './figure-parts.js';
+import { FIGURE_SCALE, drawDarkRing, ellipse, feet, shadow, shoulders } from './figure-parts.js';
 
 const DRAW_KIND = {
   conductor(context, phase, moving) {
@@ -99,11 +99,5 @@ export function drawPersonGuard(context, guard, time, dark) {
   if (dark) context.globalAlpha = 0.72;
   DRAW_KIND[guard.kind](context, phase, guard.moving, !dark || guard.traits.torch, !guard.lantern);
   context.restore();
-  if (dark) {
-    context.strokeStyle = 'rgba(140,180,255,0.55)';
-    context.lineWidth = 1.5;
-    context.beginPath();
-    context.arc(guard.x, guard.y, 19, 0, Math.PI * 2);
-    context.stroke();
-  }
+  if (dark) drawDarkRing(context, guard.x, guard.y);
 }

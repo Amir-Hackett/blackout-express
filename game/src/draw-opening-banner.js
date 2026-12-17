@@ -19,7 +19,8 @@ export function drawOpeningBanner(context, world, pinned = false) {
   context.globalAlpha = Math.max(0, alpha);
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  write(context, HOOK_LINE, VIEW.width / 2 + 2, 130, `bold 40px ${SERIF}`, 'rgba(5,8,20,0.75)');
+  // A deep drop shadow keeps the hook readable over snow and lamplit scenery alike.
+  write(context, HOOK_LINE, VIEW.width / 2 + 3, 131, `bold 40px ${SERIF}`, 'rgba(5,8,20,0.9)');
   context.fillStyle = '#ffe2a0';
   context.fillText(HOOK_LINE, VIEW.width / 2, 128);
   context.font = `bold 20px ${SANS}`;

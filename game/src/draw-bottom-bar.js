@@ -81,7 +81,7 @@ export function drawBottomBar(context, world) {
     context.fillStyle = '#f4ecd8';
     context.fillText(`${value}`, x + dx, hudTop + 52);
   };
-  drawCoinIcon(context, x, hudTop + 44);
+  drawCoinIcon(context, x, hudTop + 44, world.tools.coins === 0);
   count(world.tools.coins, 14);
   x += 46;
   if (world.tools.snuffer) {

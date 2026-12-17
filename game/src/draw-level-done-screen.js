@@ -13,9 +13,10 @@ export function drawLevelDoneScreen(context, result, options, choice) {
     ['TIME', formatClock(result.seconds), result.seconds <= result.par ? '#7dffb4' : '#f4ecd8'],
     ['LOOT', `${result.loot}/${result.lootTotal}`, '#ffd866'],
     ['SPOTTED', `${result.spotted}`, result.spotted === 0 ? '#7dffb4' : '#ff9a70'],
+    ['NEAR MISSES', `${result.nearMisses}`, '#ffb347'],
     ['GRADE', result.grade, GRADE_COLOURS[result.grade]],
   ];
-  tiles.forEach(([label, value, colour], index) => statTile(context, 190 + index * 230, 222, 210, 120, label, value, colour));
+  tiles.forEach(([label, value, colour], index) => statTile(context, 85 + index * 226, 222, 206, 120, label, value, colour));
   if (!options) {
     centred(context, 'ENTER · THE NIGHT\'S TAKE', 540, `bold 26px ${SANS}`, '#7dffb4');
     return;

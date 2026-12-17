@@ -17,7 +17,7 @@ export function drawTipsAndMessages(context, world) {
   }
   const tips = world.level.tips;
   if (world.camera.plan > 0.6) {
-    tipCard(context, world.planView ? 'PLAN VIEW · TAB TO GO BACK TO WREN' : 'THE WHOLE TRAIN · TAB SHOWS IT AGAIN');
+    tipCard(context, world.planView ? 'PLAN VIEW · EVERY ROUND TIMED · TAB TO GO BACK TO WREN' : 'THE WHOLE TRAIN · TAB SHOWS IT AGAIN');
     return;
   }
   if (!tips || world.time < 2) return;

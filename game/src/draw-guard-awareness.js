@@ -9,7 +9,7 @@ const SERIF = 'Georgia, "Times New Roman", serif';
 
 export function drawGuard(context, guard, time, world) {
   if (guard.traits.nose) {
-    drawHoundFromAbove(context, guard, time);
+    drawHoundFromAbove(context, guard, time, guard.inDark);
     // His nose's reach, a dashed ring.
     context.strokeStyle = 'rgba(220,180,140,0.45)';
     context.setLineDash([4, 5]);
@@ -39,6 +39,14 @@ export function drawGuard(context, guard, time, world) {
       disc(context, '#ffd27a', 14, 9, 3 + Math.sin(time * 30) * 0.6);
     }
     context.restore();
+  }
+  // A stop on his round: a pale arc drains as he stands, so the player learns when he will move on.
+  if (guard.state === 'patrol' && guard.wait > 0 && guard.waitTotal > 0.5) {
+    context.strokeStyle = 'rgba(240,235,220,0.8)';
+    context.lineWidth = 2.5;
+    context.beginPath();
+    context.arc(guard.x, guard.y, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (guard.wait / guard.waitTotal));
+    context.stroke();
   }
   // Awareness ring.
   if (guard.awareness > 0.02) {

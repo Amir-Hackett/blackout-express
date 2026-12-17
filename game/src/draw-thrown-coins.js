@@ -1,5 +1,6 @@
 // Tools out in the world: coins in flight with their shadows, fog signals burning down on the floor,
 // and the ropes Wren has tied to the roof.
+import { FOG_SIGNAL } from './tuning-numbers.js';
 import { disc } from './paint-helpers.js';
 
 function drawFogSignalsAndRopes(context, world) {
@@ -9,6 +10,12 @@ function drawFogSignalsAndRopes(context, world) {
     context.fillRect(signal.x - 7, signal.y - 1.5, 14, 3);
     const spark = 2 + Math.abs(Math.sin(world.time * 40)) * 3;
     disc(context, '#ffe27a', signal.x + 6, signal.y - 6, spark);
+    // The fuse burning down as a shrinking arc: the bang comes when it closes.
+    context.strokeStyle = 'rgba(255,170,90,0.85)';
+    context.lineWidth = 2.5;
+    context.beginPath();
+    context.arc(signal.x, signal.y, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, signal.fuse / FOG_SIGNAL.fuse));
+    context.stroke();
   }
   for (const rope of world.ropes) {
     context.strokeStyle = '#d8c090';

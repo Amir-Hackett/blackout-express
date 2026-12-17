@@ -1,5 +1,5 @@
-// How a guard's senses answer the thief: a cone that reacts as you expect. Lamplight, posture, the
-// edge of the cone and the tunnel's dark all change how fast he notices; cover and the roof stop it.
+// Cones react as you expect: lamplight, posture, the cone's edge and the dark set how fast a guard
+// notices the thief; cover and the roof stop him seeing her at all.
 import { ALERT, GUARD } from './tuning-numbers.js';
 import { seesPointInCone } from './vision-cones.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';

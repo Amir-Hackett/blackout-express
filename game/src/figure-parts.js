@@ -27,3 +27,12 @@ export function shoulders(context, coat, rim, rx = 9, ry = 14) {
 export function shadow(context, rx, ry) {
   ellipse(context, 'rgba(0,0,0,0.42)', 3, 4, rx, ry);
 }
+
+/** A guard in the tunnel's dark keeps a cool ring, so he can still be found against the floor. */
+export function drawDarkRing(context, x, y) {
+  context.strokeStyle = 'rgba(140,180,255,0.55)';
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(x, y, 19, 0, Math.PI * 2);
+  context.stroke();
+}
