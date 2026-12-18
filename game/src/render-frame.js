@@ -1,14 +1,14 @@
 // Paints one frame in layers: scenery, train, night and tunnel shade with lamplight, cones, floor
 // marks, people, roofs, then the strip, the bar and any screen. The 1280x800 view scales to fit.
 import { drawPatrolRoutes } from './draw-patrol-routes.js';
-import { drawBottomBar } from './draw-bottom-bar.js';
-import { drawMomentLabels } from './draw-moment-labels.js';
+import { drawDarkEdgesAndSparks, drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
 import { castGuardCones, drawVisionCones } from './draw-vision-cones.js';
 import { drawFootstepRipples } from './draw-footstep-rings.js';
+import { drawGuard } from './draw-guard-awareness.js';
+import { drawMomentLabels } from './draw-moment-labels.js';
+import { drawBottomBar } from './draw-bottom-bar.js';
 import { drawTopBar } from './draw-top-bar.js';
 import { drawPlanViewLabels } from './whole-train-plan-view.js';
-import { drawGuard } from './draw-guard-awareness.js';
-import { drawDarkEdgesAndSparks, drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
 import { drawExitAndPrizeLabels } from './draw-exit-and-prize-labels.js';
 import { drawRoofsWhileUp } from './draw-roofs-while-up.js';
 import { drawWren } from './draw-wren.js';
