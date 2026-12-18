@@ -2,7 +2,7 @@
 // edged in blinking red as a tunnel nears.
 import { LAYOUT } from './tuning-numbers.js';
 import { roofDangerSeconds } from './roof-climbing.js';
-import { LIVERIES } from './carriage-interiors.js';
+import { LIVERIES } from './carriage-liveries.js';
 import { roundedRect } from './paint-helpers.js';
 
 export function drawRoofsWhileUp(context, world) {

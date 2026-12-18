@@ -1,7 +1,7 @@
 // The train with its roofs off: bodies in each make's livery, windows, bellows, furniture drawn to
 // read as cover, the prize, loot, exit, ladders and doors.
 import { LAYOUT } from './tuning-numbers.js';
-import { LIVERIES } from './carriage-interiors.js';
+import { LIVERIES } from './carriage-liveries.js';
 import { lampIsLit } from './lamp-snuffer.js';
 import { isDarkAt } from './tunnel-darkness.js';
 import { box, disc, roundedRect } from './paint-helpers.js';

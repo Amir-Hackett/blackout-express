@@ -1,6 +1,7 @@
 // A train's results as stat tiles, then the junction: one card per train on offer for the next leg.
 import { VIEW } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
+import { tipsFor } from './train-tips.js';
 import { classOf } from './difficulty-classes.js';
 import { formatClock } from './level-grades.js';
 import { box, write } from './paint-helpers.js';
@@ -46,7 +47,7 @@ export function drawLevelDoneScreen(context, result, options, choice) {
     // The train's first tip, wrapped to the card's width (two lines at most).
     context.font = `bold 18px ${SANS}`;
     const lines = [''];
-    for (const word of level.tips[0].split(' ')) {
+    for (const word of tipsFor(level)[0].split(' ')) {
       const next = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${word}` : word;
       if (context.measureText(next).width > width - 44 && lines[lines.length - 1]) lines.push(word);
       else lines[lines.length - 1] = next;

@@ -1,7 +1,7 @@
 // The strip along the top: the line ahead, each coming tunnel as long as it is, and a countdown to
 // when the dark reaches the thief's spot and how long it lasts. The tunnel is a plan, not a surprise.
 import { TRAIN_SPEED } from './tuning-numbers.js';
-import { LIVERIES } from './carriage-interiors.js';
+import { LIVERIES } from './carriage-liveries.js';
 import { trackPositionAt, tunnelForecastAt } from './tunnel-darkness.js';
 import { box, write } from './paint-helpers.js';
 

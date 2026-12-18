@@ -1,7 +1,7 @@
 // The hook line and the line's real totals, over the scenery as the first train opens and over every
 // plan view of the whole train.
 import { VIEW } from './tuning-numbers.js';
-import { lineTotalTiles } from './level-layouts.js';
+import { lineTotalTiles } from './line-totals.js';
 import { box, write } from './paint-helpers.js';
 import { tunnelForecastAt } from './tunnel-darkness.js';
 

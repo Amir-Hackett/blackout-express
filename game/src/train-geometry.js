@@ -19,12 +19,12 @@ export function layOutCarriages(level) {
   return cars;
 }
 
-/** A point given per carriage ([car, rx, y]) as a screen point. A negative rx lies behind the carriage. */
+/** A per-carriage point ([car, rx, y]) on screen; a negative rx lies behind the carriage. */
 export function carPoint(cars, car, rx, y) {
   return { x: cars[car].x + rx, y };
 }
 
-/** The end wall of a carriage at `x`, with an opening from `openTop` to `openBottom` (or none when null). */
+/** A carriage's end wall at `x`, open from `openTop` to `openBottom` (closed when null). */
 function endWall(x, openTop, openBottom) {
   const { trainTop, trainBottom, wall } = LAYOUT;
   if (openTop === null) return [rect(x, trainTop, wall, trainBottom - trainTop)];

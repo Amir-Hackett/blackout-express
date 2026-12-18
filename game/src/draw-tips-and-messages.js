@@ -2,6 +2,7 @@
 import { VIEW } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
 import { CONE_KEY } from './draw-vision-cones.js';
+import { tipsFor } from './train-tips.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 
@@ -16,12 +17,12 @@ export function drawTipsAndMessages(context, world) {
     context.fillText(world.message, VIEW.width / 2, 681);
     return;
   }
-  const tips = world.level.tips;
+  const tips = tipsFor(world.level);
   if (world.camera.plan > 0.6) {
     drawPlanKey(context, world.planView ? 'TAB · BACK TO WREN' : 'TAB SHOWS IT AGAIN');
     return;
   }
-  if (!tips || world.time < 2) return;
+  if (tips.length === 0 || world.time < 2) return;
   tipCard(context, tips[Math.floor((world.time - 2) / 8) % tips.length]);
 }
 

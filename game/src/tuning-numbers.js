@@ -78,13 +78,13 @@ export const AWARENESS = {
   loseSightSeconds: 2.2,
 };
 
-/** The cane blowpipe: dart reach and speed, a sleeper's seconds, an alert guard's seconds fighting it, a miss's noise. */
+/** The cane blowpipe's darts. */
 export const DART = { range: 330, speed: 1300, hitRadius: 17, sleepSeconds: 12, drowsySeconds: 3, missNoise: 150 };
 
-/** The chloroform handkerchief: from behind (more than 110 degrees off his facing), within arm's reach, unseen. */
+/** The chloroform handkerchief: from behind (more than 110 degrees off his facing), in reach. */
 export const KNOCKOUT = { reach: 40, behindAngle: 1.92, sleepSeconds: 24, holdSeconds: 0.8 };
 
-/** Sleepers: waking wary, dragged slowly, found by a guard who sees them, shaken awake, and the shout's reach. */
+/** Sleepers: waking wary, dragged, shaken awake, and the finder's shout. */
 export const SLEEPER = { wakeAwareness: 0.45, warySeconds: 20, waryGain: 1.35, grabReach: 40, dragSpeed: 44, dragGap: 22, shakeReach: 34, shoutRadius: 340 };
 
 export const LAMP = { radius: 128, relightSeconds: 1.8 };

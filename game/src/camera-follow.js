@@ -72,12 +72,10 @@ export function followThief(camera, world, dt) {
   placeCamera(camera, world, camera.lookX);
 }
 
-/** Screen point (in the 1280x800 view) to world point. */
 export function screenToWorld(camera, x, y) {
   return { x: camera.left + x / camera.zoom, y: camera.top + (y - CAMERA.screenTop) / camera.zoom };
 }
 
-/** World point to screen point. */
 export function worldToScreen(camera, x, y) {
   return { x: (x - camera.left) * camera.zoom, y: CAMERA.screenTop + (y - camera.top) * camera.zoom };
 }

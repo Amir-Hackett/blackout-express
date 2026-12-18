@@ -1,5 +1,4 @@
-// The hound seen from above: body, haunches, head with a long snout and dropped ears, a wagging tail,
-// trotting paws and a red collar, so it reads as a dog at a glance.
+// The hound from above: snout, dropped ears, wagging tail, trotting paws and a red collar.
 import { disc } from './paint-helpers.js';
 import { FIGURE_SCALE, drawDarkRing, ellipse } from './figure-parts.js';
 
@@ -11,7 +10,7 @@ export function drawHoundFromAbove(context, guard, time, dark = false) {
   context.translate(guard.x, guard.y);
   context.rotate(guard.facing);
   context.scale(FIGURE_SCALE, FIGURE_SCALE);
-  // In a tunnel he loses colour like every guard, though his nose works as well as ever.
+  // In a tunnel he loses colour like every guard.
   if (dark) context.globalAlpha = 0.72;
   ellipse(context, 'rgba(0,0,0,0.42)', 2, 4, 22, 10);
   // Paws, front and back pairs trotting in opposition.

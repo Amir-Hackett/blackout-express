@@ -1,7 +1,7 @@
 // The night's line: ten trains, met as legs with a choice at each junction. Positions are per carriage
 // (car 0 at the right; rx from its left edge); a route loops waypoints [car, rx, y, wait seconds].
 
-/** First Class's own carriage, on the back of every First Class train: a sleeping car a quarter again as long. */
+/** First Class's own longer sleeping car, at the back of every First Class train. */
 const FIRST_CLASS_SLEEPER = { type: 'sleeper', length: 470, closed: [true, false, true, true, false, true] };
 
 export const LEVELS = [
@@ -26,11 +26,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[2, 40, 388, 1.2], [2, 160, 410, 0], [2, 320, 388, 1.4], [2, 160, 410, 0]] },
     ],
     tools: { coins: 2, snuffer: false, keys: 0 },
-    tips: [
-      'WASD MOVE · C CROUCH · SHIFT RUN',
-      'WATCH THE STRIP: WAIT FOR THE TUNNEL, THEN MOVE IN THE DARK',
-      'LIFT THE PRIZE, THEN REACH THE EXIT UNSEEN',
-    ],
     par: 75,
   },
   {
@@ -51,11 +46,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[2, 30, 388, 1.4], [2, 200, 360, 0], [2, 340, 388, 1.4], [2, 200, 416, 0]] },
     ],
     tools: { coins: 3, snuffer: false, keys: 0 },
-    tips: [
-      'CLICK TO THROW A COIN: GUARDS GO TO THE NOISE',
-      'PUSH THE TEA TROLLEY: IT IS COVER THAT MOVES',
-      'THE PORTER STOPS AT EVERY LAMP',
-    ],
     par: 80,
   },
   {
@@ -77,11 +67,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[0, 150, 330, 1.5], [0, 330, 330, 1.5]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 0, darts: 2, chloroform: 1 },
-    tips: [
-      'F SNUFFS A LAMP: MAKE YOUR OWN DARK · THE LAMPLIGHTER RELIGHTS IT',
-      'E AT A LADDER: THE ROOF IS SAFE BETWEEN TUNNELS, DEADLY IN THEM',
-      'THE HOUND FOLLOWS YOUR SCENT, LIGHT OR DARK',
-    ],
     par: 90,
   },
   {
@@ -104,11 +89,6 @@ export const LEVELS = [
       { kind: 'brakeman', route: [[2, 60, 330, 2], [2, 300, 330, 2]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 1, darts: 2, chloroform: 1 },
-    tips: [
-      'L LOCKS A GANGWAY DOOR BEHIND YOU: GUARDS TURN BACK',
-      'LONG TUNNELS ARE NOT FREE: GUARDS STRIKE MATCHES',
-      'THE ROAR OF A TUNNEL HIDES RUNNING',
-    ],
     par: 100,
   },
   {
@@ -131,11 +111,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[3, 40, 388, 1.5], [3, 430, 388, 1.5]] },
     ],
     tools: { coins: 3, snuffer: true, keys: 1, darts: 3, chloroform: 2 },
-    tips: [
-      'THE INSPECTOR\'S TORCH STAYS ON IN TUNNELS',
-      'THE SIDING JUMP IS AT THE FRONT OF THE ENGINE',
-      'THE DARK NOW SWEEPS TOWARD YOU',
-    ],
     par: 110,
   },
   {
@@ -156,11 +131,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[2, 30, 388, 1], [2, 190, 420, 0], [2, 345, 388, 1], [2, 190, 420, 0]] },
     ],
     tools: { coins: 2, snuffer: false, keys: 0, fogSignals: 1 },
-    tips: [
-      'THE BRAKEMAN SETS HIS LANTERN DOWN IN A TUNNEL: AN ISLAND OF LIGHT',
-      'B SETS A FOG SIGNAL: ITS BANG CARRIES EVEN IN A TUNNEL',
-      'HIS LANTERN LIGHTS ONLY THE WAY HE FACES',
-    ],
     par: 80,
   },
   {
@@ -184,11 +154,6 @@ export const LEVELS = [
       { kind: 'conductor', route: [[2, 40, 330, 1.5], [2, 330, 330, 1.5]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 0, ropes: 3, darts: 2, chloroform: 1 },
-    tips: [
-      'G TIES A ROPE: UP OR DOWN ANYWHERE ALONG A CARRIAGE',
-      'FOUR VANS · TWO GUARDS SHARE THE FRONT TWO',
-      'THE HOUND LOSES YOUR TRAIL WHEN YOU TAKE TO THE ROOF',
-    ],
     par: 110,
   },
   {
@@ -213,11 +178,6 @@ export const LEVELS = [
       { kind: 'lamplighter', route: [[0, 30, 330, 1.5], [0, 200, 330, 1.5]] },
     ],
     tools: { coins: 3, snuffer: true, keys: 1, fogSignals: 1, darts: 2, chloroform: 1 },
-    tips: [
-      'FOUR CARRIAGES · THE CAMERA FOLLOWS YOU',
-      'THE CONDUCTORS\' ROUNDS OVERLAP AT THE GANGWAY: LEARN THE GAP',
-      'A LOCKED DOOR TURNS A GUARD BACK INTO HIS OWN CARRIAGE',
-    ],
     par: 120,
   },
   {
@@ -246,11 +206,6 @@ export const LEVELS = [
       { kind: 'hound', route: [[3, 40, 388, 0.6], [3, 250, 388, 0], [3, 330, 360, 0.6], [3, 250, 388, 0]] },
     ],
     tools: { coins: 2, snuffer: false, keys: 1, ropes: 2, darts: 3, chloroform: 2 },
-    tips: [
-      'THE INSPECTOR\'S TORCH CUTS THE TUNNEL: GO OVER HIM',
-      'A DRAWN CURTAIN HIDES YOU · AN OPEN ONE DOES NOT',
-      'ROPES LET YOU DROP INTO THE MIDDLE OF A CARRIAGE',
-    ],
     par: 120,
   },
   {
@@ -276,53 +231,9 @@ export const LEVELS = [
       { kind: 'lamplighter', route: [[0, 92, 280, 0.8], [0, 370, 276, 0.8], [0, 92, 280, 0], [0, 92, 500, 0.8], [0, 370, 500, 0.8], [0, 92, 500, 0]] },
     ],
     tools: { coins: 3, snuffer: true, keys: 1, ropes: 2, fogSignals: 1, darts: 3, chloroform: 2 },
-    tips: [
-      'THE LAST TRAIN · EVERY KIND OF GUARD IS ABOARD',
-      'THE BULLION IS IN THE VAN BEHIND THE TENDER',
-      'JUMP TO THE SIDING AHEAD OF THE ENGINE',
-    ],
     par: 150,
   },
 ];
 
 /** The night's legs as indices into LEVELS: a choice of two at each junction. */
 export const LINE_LEGS = [[0], [1, 5], [2, 6], [3, 7], [4, 8], [9]];
-
-/** Totals counted from the data above, for the cover strip: nothing on screen claims more than this. */
-export function countLineTotals() {
-  const kinds = new Set();
-  const sum = (pick) => LEVELS.reduce((total, level) => total + pick(level), 0);
-  for (const level of LEVELS) for (const guard of level.guards) kinds.add(guard.kind);
-  return {
-    levels: LEVELS.length,
-    classes: new Set(LEVELS.map((level) => level.ticket)).size,
-    carriages: sum((level) => level.cars.length),
-    tunnels: sum((level) => level.tunnels.length),
-    guards: sum((level) => level.guards.length),
-    guardKinds: kinds.size,
-    armed: sum((level) => level.guards.filter((guard) => guard.armed).length),
-    tools: TOOL_NAMES.length,
-    darts: sum((level) => level.tools.darts ?? 0),
-    doses: sum((level) => level.tools.chloroform ?? 0),
-    loot: sum((level) => level.loot.length),
-    junctions: LINE_LEGS.filter((leg) => leg.length > 1).length,
-    nights: LINE_LEGS.reduce((routes, leg) => routes * leg.length, 1),
-  };
-}
-
-/** The line's biggest true totals as tiles for the cover strip, the Timetable and the title, largest first. */
-export function lineTotalTiles() {
-  const t = countLineTotals();
-  return [
-    [t.guards, `GUARDS · ${t.guardKinds} KINDS`],
-    [t.carriages, 'CARRIAGES'],
-    [t.loot, 'PIECES OF LOOT'],
-    [t.tunnels, 'TUNNELS'],
-    [t.darts, 'SLEEPING DARTS'],
-    [t.nights, 'DIFFERENT NIGHTS'],
-    [t.levels, `TRAINS · ${t.classes} CLASSES`],
-    [t.tools, 'TOOLS'],
-  ].sort((a, b) => b[0] - a[0]);
-}
-
-export const TOOL_NAMES = ['coin', 'snuffer', 'latch key', 'rope', 'fog signal', 'sleeping dart', 'chloroform'];

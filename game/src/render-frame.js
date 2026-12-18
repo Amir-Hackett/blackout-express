@@ -1,11 +1,11 @@
 // Paints one frame in layers: scenery, train, night and tunnel shade with lamplight, cones, floor
 // marks, people, roofs, then the strip, the bar and any screen. The 1280x800 view scales to fit.
 import { drawPatrolRoutes } from './draw-patrol-routes.js';
-import { drawMomentLabels } from './draw-moment-labels.js';
-import { drawDarkEdgesAndSparks, drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
 import { castGuardCones, drawVisionCones } from './draw-vision-cones.js';
 import { drawFootstepRipples } from './draw-footstep-rings.js';
 import { drawGuard } from './draw-guard-awareness.js';
+import { drawMomentLabels } from './draw-moment-labels.js';
+import { drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
 import { drawBottomBar } from './draw-bottom-bar.js';
 import { drawTopBar } from './draw-top-bar.js';
 import { drawPlanViewLabels } from './whole-train-plan-view.js';
@@ -18,6 +18,7 @@ import { drawOpeningBanner, drawTunnelWarning } from './draw-opening-banner.js';
 import { drawTipsAndMessages } from './draw-tips-and-messages.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
 import { drawTrain } from './draw-carriages.js';
+import { drawDarkEdgesAndSparks } from './draw-tunnel-lining-and-sparks.js';
 import { drawPausedScreen, drawTitleScreen } from './draw-title-and-pause.js';
 import { drawCaughtScreen } from './draw-caught-screen.js';
 import { drawLevelDoneScreen } from './draw-level-done-screen.js';

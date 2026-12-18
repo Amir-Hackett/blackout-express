@@ -61,7 +61,7 @@ function runLive() {
     last = now;
     while (accumulator >= STEP) {
       const stepInput = input.takeStepInput(session.screen);
-      // The pointer is in screen pixels; the coin lands at that spot in the world, through the camera.
+      // Screen pixels to the world, through the camera.
       if (stepInput.throwAt) stepInput.throwAt = screenToWorld(session.world.camera, stepInput.throwAt.x, stepInput.throwAt.y);
       if (stepInput.dartAt) stepInput.dartAt = screenToWorld(session.world.camera, stepInput.dartAt.x, stepInput.dartAt.y);
       if (stepInput.mute) sound.toggleMute();

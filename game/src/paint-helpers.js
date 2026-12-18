@@ -1,4 +1,4 @@
-// Small canvas shorthands shared by the drawing modules: a filled box, a filled disc, a rounded rect path.
+// Small canvas shorthands for the drawing modules.
 export function box(context, colour, x, y, w, h) {
   context.fillStyle = colour;
   context.fillRect(x, y, w, h);

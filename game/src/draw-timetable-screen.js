@@ -5,7 +5,7 @@ import { DART, GUARD_KINDS, KNOCKOUT, VIEW } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
 import { drawTotalsStrip } from './draw-opening-banner.js';
 import { classOf, countClassTotals } from './difficulty-classes.js';
-import { LIVERIES } from './carriage-interiors.js';
+import { LIVERIES } from './carriage-liveries.js';
 import { drawPersonGuard } from './draw-guard-silhouettes.js';
 import { drawHoundFromAbove } from './draw-hound.js';
 import { drawCoinIcon, drawDartIcon, drawFogSignalIcon, drawHandkerchiefIcon, drawKeyIcon, drawRopeIcon, drawSnufferIcon } from './draw-tool-icons.js';
