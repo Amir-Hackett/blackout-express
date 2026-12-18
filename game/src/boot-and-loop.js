@@ -9,6 +9,10 @@ import { expandReplayScript } from './scripted-replay.js';
 import { createSoundSynth } from './sound-synth.js';
 import { screenToWorld } from './camera-follow.js';
 import { LEVELS } from './level-layouts.js';
+import { isDarkAt } from './tunnel-darkness.js';
+import { readDetectionMeter } from './detection-you-can-recover-from.js';
+// The score loads last of all, so the simulation comes first in the page's order.
+import { createMusicScore } from './music-score.js';
 
 const MAX_FRAME = 0.25;
 const params = new URLSearchParams(window.location.search);
@@ -23,6 +27,9 @@ const session = createSession(seed, firstLevel);
 // ?banner=1 keeps the opening banner (hook line and the line's totals) up on any train, for a cover.
 const renderer = createRenderer(canvas, { pinBanner: params.get('banner') === '1' });
 const sound = createSoundSynth();
+const music = createMusicScore();
+// The music starts only after the player's first key press or click.
+for (const type of ['keydown', 'pointerdown']) window.addEventListener(type, () => music.wake(), { once: true });
 
 function announce(text) {
   if (status.textContent !== text) status.textContent = text;
@@ -57,12 +64,15 @@ function runLive() {
       // The pointer is in screen pixels; the coin lands at that spot in the world, through the camera.
       if (stepInput.throwAt) stepInput.throwAt = screenToWorld(session.world.camera, stepInput.throwAt.x, stepInput.throwAt.y);
       if (stepInput.mute) sound.toggleMute();
+      if (stepInput.music) music.toggle();
       if (stepInput.confirm || stepInput.throwAt || stepInput.moveX || stepInput.moveY) sound.wake();
       const events = stepSession(session, stepInput, STEP);
       sound.playEvents(events);
       accumulator -= STEP;
     }
     sound.updateTrainSound(session.world, (now - last) / 1000 || STEP, session.screen === 'play');
+    const world = session.world;
+    music.update(session, isDarkAt(world.thief.x, world.line), readDetectionMeter(world).value);
     renderer.draw(session);
     announceScreen();
   }

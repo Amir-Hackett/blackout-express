@@ -3,7 +3,7 @@
 import { emptyStepInput } from './world-step.js';
 
 const HELD = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
-const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyG: 'rope', KeyB: 'fog', Tab: 'plan', KeyZ: 'zoom', KeyT: 'timetable', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
+const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyG: 'rope', KeyB: 'fog', Tab: 'plan', KeyZ: 'zoom', KeyT: 'timetable', KeyP: 'pause', Escape: 'pause', KeyM: 'music', KeyK: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
 
 export function createKeyboardAndMouse(canvas, view) {
   const held = new Set();
@@ -48,6 +48,7 @@ export function createKeyboardAndMouse(canvas, view) {
       input.pause = pressed.has('pause');
       input.restart = pressed.has('restart');
       input.mute = pressed.has('mute');
+      input.music = pressed.has('music');
       input.timetable = pressed.has('timetable');
       // A click starts the game on a menu screen and throws a coin in play.
       input.confirm = pressed.has('confirm') || (screen !== 'play' && pressed.has('click'));

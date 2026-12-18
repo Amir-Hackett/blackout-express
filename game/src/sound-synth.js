@@ -1,5 +1,5 @@
 // Every sound made with Web Audio, nothing loaded: wheel clack, tunnel roar, guards' steps panned
-// to place, coin, match, lock, and a sting when spotted. M mutes; nothing depends on sound.
+// to place, coin, match, lock, and a sting when spotted. K mutes; nothing depends on sound.
 import { VIEW } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
 
