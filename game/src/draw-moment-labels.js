@@ -158,7 +158,10 @@ export function drawMomentLabels(context, world) {
     const words = guardWords(guard, world);
     const heard = guard.moving && !hasLineOfSight(thief.x, thief.y, guard.x, guard.y, world.sightBlockers);
     const call = guard.state === 'asleep' ? calloutFor(world, guard.found ? 'alarm' : 'asleep') : heard ? calloutFor(world, 'footsteps') : null;
-    placeTag(context, world, at.x, at.y, words.text, call, words.tone, 32);
+    // While the callout is fresh, a sleeper's headline names what put him down.
+    const fresh = call && guard.state === 'asleep' && !guard.found;
+    const text = fresh ? `${guard.sleptBy === 'dart' ? 'A SLEEPING DART' : 'CHLOROFORM'} · ${Math.ceil(guard.sleepLeft)}s` : words.text;
+    placeTag(context, world, at.x, at.y, text, call, words.tone, 32);
   }
 
   for (const guard of world.guards) {
