@@ -6,6 +6,7 @@ import { AWARENESS } from './tuning-numbers.js';
 export function readDetectionMeter(world) {
   let top = null;
   for (const guard of world.guards) {
+    if (guard.state === 'asleep') continue;
     if (top === null || guard.awareness > top.awareness || (guard.state === 'chasing' && top.state !== 'chasing')) top = guard;
   }
   if (top === null || (top.awareness < 0.02 && top.state === 'patrol')) {

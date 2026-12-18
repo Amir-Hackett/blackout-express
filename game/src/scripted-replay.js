@@ -1,8 +1,9 @@
 // Replays a written input script through the real game loop (play-tests and screenshots). Tokens:
-// held keys and steps ("a*60", "ar*30", ".*45"), presses c e f l n p x, and t<x>_<y> to throw a coin.
+// held keys and steps ("a*60", "ar*30", ".*45"), presses c e f l g b h n p x, t<x>_<y> to throw a
+// coin and q<x>_<y> to fire a sleeping dart.
 import { emptyStepInput } from './world-step.js';
 
-const PRESSES = { c: 'crouch', e: 'climb', f: 'snuff', l: 'lock', g: 'rope', b: 'fog', v: 'plan', z: 'zoom', T: 'timetable', n: 'confirm', p: 'pause', x: 'restart' };
+const PRESSES = { c: 'crouch', e: 'climb', f: 'snuff', l: 'lock', g: 'rope', b: 'fog', h: 'hand', v: 'plan', z: 'zoom', T: 'timetable', n: 'confirm', p: 'pause', x: 'restart' };
 
 /** Turn a script into one input per step. */
 export function expandReplayScript(script) {
@@ -10,10 +11,10 @@ export function expandReplayScript(script) {
   for (const raw of script.split(',')) {
     const token = raw.trim();
     if (token === '') continue;
-    if (token.startsWith('t')) {
+    if (token.startsWith('t') || token.startsWith('q')) {
       const [x, y] = token.slice(1).split('_').map(Number);
       const input = emptyStepInput();
-      input.throwAt = { x, y };
+      input[token.startsWith('t') ? 'throwAt' : 'dartAt'] = { x, y };
       steps.push(input);
       continue;
     }

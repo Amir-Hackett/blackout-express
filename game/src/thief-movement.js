@@ -1,6 +1,6 @@
 // Wren, the thief: walking, running (fast and loud), crouching (slow, silent and hard to see), and
 // sliding along anything solid. On the roof she moves freely over the whole train's length.
-import { THIEF } from './tuning-numbers.js';
+import { SLEEPER, THIEF } from './tuning-numbers.js';
 import { pushCircleOutOfRects } from './cover-blocks-sight.js';
 import { pushTeaTrolley } from './tea-trolley-push.js';
 
@@ -32,6 +32,11 @@ export function moveThief(world, input, dt) {
     thief.climbing = Math.max(0, thief.climbing - dt);
     return;
   }
+  // Holding the handkerchief over a guard's face, she stands still.
+  if (thief.busy > 0) {
+    thief.busy -= dt;
+    return;
+  }
   let mx = input.moveX;
   let my = input.moveY;
   const length = Math.hypot(mx, my);
@@ -45,6 +50,11 @@ export function moveThief(world, input, dt) {
   else if (thief.running) speed = THIEF.runSpeed;
   else if (thief.crouching) speed = THIEF.crouchSpeed;
   else speed = THIEF.walkSpeed;
+  // Dragging a sleeper she can only walk, and slowly.
+  if (thief.dragging) {
+    speed = SLEEPER.dragSpeed;
+    thief.running = false;
+  }
   const dx = mx * speed * dt;
   const dy = my * speed * dt;
   thief.x += dx;

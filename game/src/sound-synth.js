@@ -118,6 +118,29 @@ export function createSoundSynth() {
           case 'lantern':
             tone(980, 0.12, 'triangle', 0.04);
             break;
+          case 'dart':
+            tone(1800, 0.06, 'triangle', 0.05, 0, 900);
+            break;
+          case 'dart-miss':
+            tone(3400, 0.12, 'square', 0.03, panOf(event.x), 2600);
+            break;
+          case 'asleep':
+            tone(392, 0.5, 'sine', 0.06, panOf(event.x), 262);
+            break;
+          case 'wake':
+            tone(262, 0.3, 'triangle', 0.05, panOf(event.x), 392);
+            break;
+          case 'alarm':
+            tone(1480, 0.5, 'square', 0.05, 0, 1520);
+            tone(1975, 0.5, 'square', 0.04, 0, 2000);
+            break;
+          case 'grab':
+            thud(0.08, 0);
+            break;
+          case 'shot':
+            thud(0.6, 0);
+            tone(120, 0.5, 'sawtooth', 0.16, 0, 50);
+            break;
           case 'refused':
             tone(180, 0.15, 'square', 0.05);
             break;

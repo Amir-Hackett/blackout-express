@@ -2,15 +2,16 @@
 // lengthened; the last step ends the run. A near miss that never fills the meter costs nothing.
 import { ALERT } from './tuning-numbers.js';
 
-export function raiseTrainAlert(world, guard) {
+export function raiseTrainAlert(world, guard, found = null) {
   world.alert = Math.min(ALERT.max, world.alert + 1);
-  world.events.push({ type: 'spotted', guard: guard.kind });
+  world.events.push({ type: found ? 'alarm' : 'spotted', guard: guard.kind });
   for (const lamp of world.train.lamps) lamp.snuffed = false;
   if (world.alert >= ALERT.max) {
     world.endRun('caught', 'Full alert: the whole train is roused');
     return;
   }
-  world.say(`SPOTTED BY THE ${guard.traits.label.toUpperCase()} · ALERT ${world.alert} OF ${ALERT.max}`, 3);
+  const what = found ? `THE ${guard.traits.label.toUpperCase()} FOUND THE ${found.traits.label.toUpperCase()} ASLEEP` : `SPOTTED BY THE ${guard.traits.label.toUpperCase()}`;
+  world.say(`${what} · ALERT ${world.alert} OF ${ALERT.max}`, 3);
 }
 
 /** Words for the alert pips in the HUD. */

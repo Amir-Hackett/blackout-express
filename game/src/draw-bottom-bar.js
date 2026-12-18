@@ -56,7 +56,7 @@ export function drawBottomBar(context, world) {
   const line = (text, y, font, fill) => {
     context.font = font;
     context.fillStyle = fill;
-    context.fillText(text, 392, y, 520);
+    context.fillText(text, 392, y, 500);
   };
   if (meter.value > 0.02 || meter.guard) {
     line(meter.cause, hudTop + 34, `bold 20px ${SANS}`, colour);
@@ -68,7 +68,8 @@ export function drawBottomBar(context, world) {
 
   // The controls, at the right, for the player who has just sat down.
   context.textAlign = 'right';
-  write(context, 'WASD MOVE · C CROUCH · E CLIMB', VIEW.width - 20, hudTop + 34, `bold 18px ${SANS}`, '#7d86a6');
-  write(context, 'TAB PLAN · Z WIDE · CLICK THROW', VIEW.width - 20, hudTop + 62, `bold 18px ${SANS}`, '#7d86a6');
+  const toolkit = world.level.tools.darts > 0;
+  write(context, toolkit ? 'WASD MOVE · C CROUCH · E CLIMB · TAB PLAN' : 'WASD MOVE · C CROUCH · E CLIMB', VIEW.width - 20, hudTop + 34, `bold 18px ${SANS}`, '#7d86a6', 330);
+  write(context, toolkit ? 'CLICK COIN · RIGHT-CLICK DART · H CHLOROFORM' : 'TAB PLAN · Z WIDE · CLICK THROW', VIEW.width - 20, hudTop + 62, `bold 18px ${SANS}`, '#7d86a6', 330);
   context.textAlign = 'left';
 }

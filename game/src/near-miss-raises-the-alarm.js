@@ -13,7 +13,7 @@ export function watchNearMiss(world) {
     world.nearMissPending = true;
     return starting ? 'nearMiss' : null;
   }
-  if (world.nearMissPending && meter.value < 0.02 && world.guards.every((guard) => guard.state === 'patrol' || guard.state === 'returning')) {
+  if (world.nearMissPending && meter.value < 0.02 && world.guards.every((guard) => guard.state === 'patrol' || guard.state === 'returning' || guard.state === 'asleep')) {
     world.nearMissPending = false;
     world.nearMissesSurvived = (world.nearMissesSurvived ?? 0) + 1;
     return 'recovered';

@@ -1,6 +1,6 @@
 // Cones react as you expect: lamplight, posture, the cone's edge and the dark set how fast a guard
 // notices the thief; cover and the roof stop him seeing her at all.
-import { ALERT, GUARD } from './tuning-numbers.js';
+import { ALERT, GUARD, SLEEPER } from './tuning-numbers.js';
 import { seesPointInCone } from './vision-cones.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';
 import { darkSightRadius } from './guards-in-the-dark.js';
@@ -17,9 +17,21 @@ export function coneHalfAngleOf(guard) {
   return guard.traits.torch ? GUARD.coneHalfAngle * 0.78 : GUARD.coneHalfAngle;
 }
 
-/** True when the guard's cone is burning: lit carriage, or his own torch. */
+/** True when the guard's cone is burning: lit carriage, or his own torch, and he is awake. */
 export function coneIsLit(guard) {
-  return guard.traits.cone > 0 && !guard.inDark;
+  return guard.traits.cone > 0 && !guard.inDark && guard.state !== 'asleep';
+}
+
+/** Whether a lit cone makes out a point: lamplit, the whole cone; in shadow, its near part; in a tunnel, a sliver. */
+export function coneSightOf(guard, world, x, y, lamplit) {
+  const seen = seesPointInCone(guard, x, y, coneReachOf(guard, world.alert), coneHalfAngleOf(guard), world.sightBlockers);
+  if (seen === null) return null;
+  const inTunnel = isDarkAt(x, world.line);
+  const torchlit = guard.traits.torch && guard.tunnel;
+  const lit = (lamplit && !inTunnel) || torchlit;
+  const sightShare = inTunnel && !torchlit ? 0.22 : lit ? 1 : GUARD.shadowSightShare;
+  if (seen.near > sightShare) return null;
+  return { near: 1 - seen.near / sightShare, at: seen.near, edge: seen.edge, lit, torchlit };
 }
 
 function postureFactor(thief) {
@@ -32,7 +44,12 @@ function postureFactor(thief) {
 export function measureSightGain(guard, world) {
   const thief = world.thief;
   guard.sees = false;
-  if (thief.onRoof && thief.climbing <= 0) return 0;
+  if (guard.state === 'asleep' || (thief.onRoof && thief.climbing <= 0)) return 0;
+  // A guard woken from a dart or the handkerchief is wary: he notices faster for a while.
+  return measureRawGain(guard, world, thief) * (guard.waryFor > 0 ? SLEEPER.waryGain : 1);
+}
+
+function measureRawGain(guard, world, thief) {
   const blockers = world.sightBlockers;
   if (guard.traits.nose) {
     const smell = houndSmellsThief(guard, thief);
@@ -44,18 +61,11 @@ export function measureSightGain(guard, world) {
     return 0;
   }
   if (coneIsLit(guard)) {
-    const reach = coneReachOf(guard, world.alert);
-    const seen = seesPointInCone(guard, thief.x, thief.y, reach, coneHalfAngleOf(guard), blockers);
+    const seen = coneSightOf(guard, world, thief.x, thief.y, thief.lit);
     if (seen === null) return 0;
-    const inTunnel = isDarkAt(thief.x, world.line);
-    const torchlit = guard.traits.torch && guard.tunnel;
-    const lit = (thief.lit && !inTunnel) || torchlit;
-    const sightShare = inTunnel && !torchlit ? 0.22 : lit ? 1 : GUARD.shadowSightShare;
-    if (seen.near > sightShare) return 0;
-    const near = 1 - seen.near / sightShare;
     guard.sees = true;
-    guard.cause = { how: torchlit ? 'torch' : 'cone', lit, near: seen.near, edge: seen.edge };
-    return (0.4 + 1.5 * near) * (lit ? 1.25 : 0.8) * postureFactor(thief) * (1 - 0.45 * seen.edge);
+    guard.cause = { how: seen.torchlit ? 'torch' : 'cone', lit: seen.lit, near: seen.at, edge: seen.edge };
+    return (0.4 + 1.5 * seen.near) * (seen.lit ? 1.25 : 0.8) * postureFactor(thief) * (1 - 0.45 * seen.edge);
   }
   const byLantern = lanternSight(guard, world);
   if (byLantern !== null) {

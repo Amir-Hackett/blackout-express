@@ -2,7 +2,6 @@
 // cone. Tunnels put lamps out; the snuffer puts one out until the lamplighter relights it.
 import { LAMP, THIEF } from './tuning-numbers.js';
 import { isDarkAt } from './tunnel-darkness.js';
-import { hasLineOfSight } from './cover-blocks-sight.js';
 
 export function lampIsLit(lamp) {
   return !lamp.snuffed && !lamp.dark;
@@ -12,16 +11,6 @@ export function lampIsLit(lamp) {
 export function darkenLampsInTunnel(world) {
   // A brakeman's lantern burns on in a tunnel: that is what it is for.
   for (const lamp of world.train.lamps) lamp.dark = !lamp.lantern && isDarkAt(lamp.x, world.line);
-}
-
-/** True when a burning lamp shines on the point, nothing in between. */
-export function pointIsLamplit(world, x, y) {
-  for (const lamp of world.train.lamps) {
-    if (!lampIsLit(lamp)) continue;
-    if (Math.hypot(lamp.x - x, lamp.y - y) > (lamp.radius ?? LAMP.radius)) continue;
-    if (hasLineOfSight(lamp.x, lamp.y, x, y, world.sightBlockers)) return true;
-  }
-  return false;
 }
 
 /** The lamp within reach of the thief, or null. */

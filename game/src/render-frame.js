@@ -13,6 +13,7 @@ import { drawExitAndPrizeLabels } from './draw-exit-and-prize-labels.js';
 import { drawRoofsWhileUp } from './draw-roofs-while-up.js';
 import { drawWren } from './draw-wren.js';
 import { drawThrownCoins } from './draw-thrown-coins.js';
+import { drawDarts, drawDrowsyRing, drawSleeper } from './draw-sleepers-and-darts.js';
 import { drawOpeningBanner, drawTunnelWarning } from './draw-opening-banner.js';
 import { drawTipsAndMessages } from './draw-tips-and-messages.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
@@ -67,7 +68,15 @@ export function createRenderer(canvas, options = {}) {
     drawVisionCones(context, world);
     drawFootstepRipples(context, world);
     drawThrownCoins(context, world);
-    for (const guard of world.guards) drawGuard(context, guard, world.time, world);
+    drawDarts(context, world);
+    for (const guard of world.guards) {
+      if (guard.state === 'asleep') {
+        drawSleeper(context, guard, world.time);
+        continue;
+      }
+      drawGuard(context, guard, world.time, world);
+      drawDrowsyRing(context, guard, world.time);
+    }
     drawRoofsWhileUp(context, world);
     drawWren(context, world.thief, world.time, readDetectionMeter(world).value);
     drawPortalArchesOverTrain(context, world);

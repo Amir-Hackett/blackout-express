@@ -6,13 +6,13 @@ import { isDarkAt } from './tunnel-darkness.js';
 export function makeNoise(world, x, y, radius, source) {
   // The roar of a tunnel drowns footsteps, but a coin's ring carries better.
   // A fog signal's bang is the one noise the tunnel cannot drown.
-  const tunnelShare = source === 'bang' ? 1 : source === 'coin' ? 0.65 : GUARD.tunnelHearingShare;
+  const tunnelShare = source === 'bang' ? 1 : source === 'coin' || source === 'dart' ? 0.65 : GUARD.tunnelHearingShare;
   const muffled = isDarkAt(x, world.line) ? tunnelShare : 1;
   const reach = radius * muffled;
   world.noises.push({ x, y, radius: reach, age: 0, life: NOISE.ringSeconds, source });
   let heard = 0;
   for (const guard of world.guards) {
-    if (guard.state === 'chasing') continue;
+    if (guard.state === 'chasing' || guard.state === 'asleep') continue;
     if (Math.hypot(guard.x - x, guard.y - y) > reach) continue;
     sendGuardToInvestigate(world, guard, x, y, source);
     heard += 1;
@@ -42,7 +42,7 @@ export function thiefFootstepNoise(world, dt) {
   world.ripples.push({ x: thief.x, y: thief.y, age: 0, radius: radius * muffled, thief: true });
   if (!thief.running) return;
   for (const guard of world.guards) {
-    if (guard.state === 'chasing' || guard.state === 'investigating') continue;
+    if (guard.state === 'chasing' || guard.state === 'investigating' || guard.state === 'asleep') continue;
     if (Math.hypot(guard.x - thief.x, guard.y - thief.y) > radius * muffled) continue;
     sendGuardToInvestigate(world, guard, thief.x, thief.y, 'footsteps');
   }

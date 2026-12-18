@@ -6,7 +6,7 @@ import { LEVELS } from './level-layouts.js';
 import { readDetectionMeter } from './detection-you-can-recover-from.js';
 import { describeAlert } from './train-alert-level.js';
 import { drawTrackAheadStrip, drawTunnelCountdown } from './track-ahead-strip.js';
-import { drawCoinIcon, drawFogSignalIcon, drawKeyIcon, drawRopeIcon, drawSnufferIcon } from './draw-tool-icons.js';
+import { drawCoinIcon, drawDartIcon, drawFogSignalIcon, drawHandkerchiefIcon, drawKeyIcon, drawRopeIcon, drawSnufferIcon } from './draw-tool-icons.js';
 import { box, disc, write } from './paint-helpers.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -34,25 +34,36 @@ function drawToolsInHand(context, world, x, y) {
   };
   drawCoinIcon(context, x + 10, y, tools.coins === 0);
   count(tools.coins, x + 24);
-  x += 52;
+  x += 45;
   if (tools.snuffer) {
     drawSnufferIcon(context, x + 10, y);
-    x += 38;
+    x += 32;
   }
   if (level.keys > 0) {
     drawKeyIcon(context, x + 8, y);
-    count(tools.keys, x + 28);
-    x += 54;
+    count(tools.keys, x + 26);
+    x += 46;
   }
   if (level.ropes > 0) {
     drawRopeIcon(context, x + 10, y);
-    count(tools.ropes, x + 26);
-    x += 52;
+    count(tools.ropes, x + 24);
+    x += 45;
   }
   if (level.fogSignals > 0) {
     drawFogSignalIcon(context, x + 10, y);
-    count(tools.fogSignals, x + 26);
-    x += 52;
+    count(tools.fogSignals, x + 24);
+    x += 45;
+  }
+  // The non-lethal toolkit of Second and First Class: sleeping darts and the chloroform handkerchief.
+  if (level.darts > 0) {
+    drawDartIcon(context, x + 10, y, tools.darts === 0);
+    count(tools.darts, x + 24);
+    x += 45;
+  }
+  if (level.chloroform > 0) {
+    drawHandkerchiefIcon(context, x + 10, y, tools.chloroform === 0);
+    count(tools.chloroform, x + 26);
+    x += 45;
   }
   return x;
 }
@@ -76,7 +87,8 @@ export function drawTopBar(context, world, levelNumber) {
   const end = drawToolsInHand(context, world, 318, ROW_TWO - 7);
   const loot = world.loot.length;
   const prize = world.prize.taken ? 'PRIZE ✓' : 'PRIZE ·';
-  write(context, `${prize}  LOOT ${world.lootTaken}/${loot}`, Math.max(end + 10, 560), ROW_TWO, `bold 19px ${SANS}`, world.prize.taken ? '#9feaff' : '#c9cfe6', 210);
+  const takeX = Math.max(end + 8, 560);
+  write(context, `${prize}  LOOT ${world.lootTaken}/${loot}`, takeX, ROW_TWO, `bold 19px ${SANS}`, world.prize.taken ? '#9feaff' : '#c9cfe6', Math.min(210, 776 - takeX));
 
   // The moment's state: the train's alert, and how full the detection meter is, as a number.
   const meter = readDetectionMeter(world);

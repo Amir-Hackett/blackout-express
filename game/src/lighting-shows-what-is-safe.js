@@ -1,10 +1,21 @@
-// Lighting that shows what is safe: a night shade, deeper in a tunnel, with warm pools cut out by lit
-// lamps (shadowed by cover), matches and torches, cool edge light in the dark and wheel sparks.
+// Lighting that shows what is safe: one rule decides what is lamplit, for the guards' eyes and for the
+// picture alike. A night shade, deeper in a tunnel, with warm pools cut out by lit lamps (shadowed by
+// cover), matches and torches, cool edge light in the dark and wheel sparks.
 import { LAMP, LAYOUT } from './tuning-numbers.js';
 import { darkSpansOnScreen, isDarkAt } from './tunnel-darkness.js';
-import { castSightRay } from './cover-blocks-sight.js';
+import { castSightRay, hasLineOfSight } from './cover-blocks-sight.js';
 import { lampIsLit } from './lamp-snuffer.js';
 import { box, disc, tracePolygon } from './paint-helpers.js';
+
+/** True when a burning lamp shines on the point, nothing in between: a guard sees anyone there at full reach. */
+export function pointIsLamplit(world, x, y) {
+  for (const lamp of world.train.lamps) {
+    if (!lampIsLit(lamp)) continue;
+    if (Math.hypot(lamp.x - x, lamp.y - y) > (lamp.radius ?? LAMP.radius)) continue;
+    if (hasLineOfSight(lamp.x, lamp.y, x, y, world.sightBlockers)) return true;
+  }
+  return false;
+}
 
 const LAMP_RAYS = 120;
 

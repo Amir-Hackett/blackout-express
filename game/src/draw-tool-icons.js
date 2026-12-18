@@ -1,4 +1,4 @@
-// The tools in hand as small icons for the bottom bar: coin, snuffer, latch key, rope, fog signal.
+// The tools in hand as small icons: coin, snuffer, latch key, rope, fog signal, dart, handkerchief.
 // A spent coin purse greys out, so the player sees at a glance there is none left to throw.
 import { box, disc } from './paint-helpers.js';
 
@@ -51,4 +51,28 @@ export function drawRopeIcon(context, x, y) {
 export function drawFogSignalIcon(context, x, y) {
   disc(context, '#c8352a', x, y, 8);
   box(context, '#e8d8b0', x - 9, y - 2, 18, 4);
+}
+
+/** The cane blowpipe's sleeping dart: a needle with a pale tuft. */
+export function drawDartIcon(context, x, y, spent = false) {
+  context.strokeStyle = spent ? '#5a5a66' : '#e8e0d0';
+  context.lineWidth = 2.5;
+  context.beginPath();
+  context.moveTo(x - 11, y + 8);
+  context.lineTo(x + 10, y - 9);
+  context.stroke();
+  disc(context, spent ? '#5a5a66' : '#c8b8ff', x - 10, y + 7, 4.5);
+}
+
+/** The chloroform handkerchief: a folded white square with a blue bottle. */
+export function drawHandkerchiefIcon(context, x, y, spent = false) {
+  context.fillStyle = spent ? '#5a5a66' : '#f2f0ea';
+  context.beginPath();
+  context.moveTo(x - 11, y - 6);
+  context.lineTo(x + 5, y - 10);
+  context.lineTo(x + 9, y + 7);
+  context.lineTo(x - 8, y + 10);
+  context.closePath();
+  context.fill();
+  box(context, spent ? '#3a3a46' : '#4a78c8', x + 4, y - 3, 7, 11);
 }

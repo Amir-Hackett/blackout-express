@@ -70,7 +70,7 @@ export const LEVELS = [
       { kind: 'lamplighter', route: [[1, 30, 388, 1], [1, 340, 388, 1]] },
       { kind: 'porter', route: [[2, 30, 388, 0], [2, 110, 388, 2.4], [2, 290, 388, 2.4], [2, 345, 388, 0]] },
     ],
-    tools: { coins: 2, snuffer: true, keys: 0 },
+    tools: { coins: 2, snuffer: true, keys: 0, darts: 2, chloroform: 1 },
     tips: [
       'F SNUFFS A LAMP: MAKE YOUR OWN DARK · THE LAMPLIGHTER RELIGHTS IT',
       'E AT A LADDER: THE ROOF IS SAFE BETWEEN TUNNELS, DEADLY IN THEM',
@@ -95,7 +95,7 @@ export const LEVELS = [
       { kind: 'hound', route: [[2, 40, 388, 0.6], [2, 190, 360, 0], [2, 330, 388, 0.6], [2, 190, 420, 0]] },
       { kind: 'porter', route: [[1, 100, 388, 2], [0, 120, 388, 0], [0, 260, 388, 0], [1, 272, 388, 2]] },
     ],
-    tools: { coins: 2, snuffer: true, keys: 1 },
+    tools: { coins: 2, snuffer: true, keys: 1, darts: 2, chloroform: 1 },
     tips: [
       'L LOCKS A GANGWAY DOOR BEHIND YOU: GUARDS TURN BACK',
       'LONG TUNNELS ARE NOT FREE: GUARDS STRIKE MATCHES',
@@ -120,7 +120,7 @@ export const LEVELS = [
       { kind: 'conductor', route: [[1, 20, 270, 0.8], [1, 255, 270, 0], [1, 255, 506, 0.8], [1, 20, 506, 0]] },
       { kind: 'hound', route: [[0, 92, 280, 0.5], [0, 370, 276, 0.6], [0, 92, 280, 0], [0, 92, 500, 0.5], [0, 370, 500, 0.6], [0, 92, 500, 0]] },
     ],
-    tools: { coins: 3, snuffer: true, keys: 1 },
+    tools: { coins: 3, snuffer: true, keys: 1, darts: 3, chloroform: 2 },
     tips: [
       'THE INSPECTOR\'S TORCH STAYS ON IN TUNNELS',
       'THE SIDING JUMP IS AT THE FRONT OF THE ENGINE',
@@ -170,7 +170,7 @@ export const LEVELS = [
       { kind: 'hound', route: [[2, 40, 388, 0.6], [2, 180, 400, 0], [2, 330, 388, 0.6], [2, 180, 376, 0]] },
       { kind: 'conductor', route: [[3, 200, 388, 2], [3, 340, 388, 2]] },
     ],
-    tools: { coins: 2, snuffer: true, keys: 0, ropes: 3 },
+    tools: { coins: 2, snuffer: true, keys: 0, ropes: 3, darts: 2, chloroform: 1 },
     tips: [
       'G TIES A ROPE: UP OR DOWN ANYWHERE ALONG A CARRIAGE',
       'FOUR VANS · TWO GUARDS SHARE THE FRONT TWO',
@@ -197,7 +197,7 @@ export const LEVELS = [
       { kind: 'conductor', route: [[2, 30, 388, 1], [2, 190, 420, 0], [2, 345, 388, 1], [2, 190, 420, 0]] },
       { kind: 'brakeman', route: [[3, 60, 388, 4], [3, 250, 388, 2]] },
     ],
-    tools: { coins: 3, snuffer: true, keys: 1, fogSignals: 1 },
+    tools: { coins: 3, snuffer: true, keys: 1, fogSignals: 1, darts: 2, chloroform: 1 },
     tips: [
       'FOUR CARRIAGES · THE CAMERA FOLLOWS YOU',
       'THE CONDUCTORS\' ROUNDS OVERLAP AT THE GANGWAY: LEARN THE GAP',
@@ -228,7 +228,7 @@ export const LEVELS = [
       { kind: 'inspector', route: [[2, 40, 388, 1.6], [2, 340, 388, 1.6]] },
       { kind: 'hound', route: [[3, 40, 388, 0.6], [3, 250, 388, 0], [3, 330, 360, 0.6], [3, 250, 388, 0]] },
     ],
-    tools: { coins: 2, snuffer: false, keys: 1, ropes: 2 },
+    tools: { coins: 2, snuffer: false, keys: 1, ropes: 2, darts: 3, chloroform: 2 },
     tips: [
       'THE INSPECTOR\'S TORCH CUTS THE TUNNEL: GO OVER HIM',
       'A DRAWN CURTAIN HIDES YOU · AN OPEN ONE DOES NOT',
@@ -257,7 +257,7 @@ export const LEVELS = [
       { kind: 'hound', route: [[1, 20, 270, 0.6], [1, 255, 270, 0], [1, 255, 506, 0.6], [1, 20, 506, 0]] },
       { kind: 'lamplighter', route: [[0, 92, 280, 0.8], [0, 370, 276, 0.8], [0, 92, 280, 0], [0, 92, 500, 0.8], [0, 370, 500, 0.8], [0, 92, 500, 0]] },
     ],
-    tools: { coins: 3, snuffer: true, keys: 1, ropes: 2, fogSignals: 1 },
+    tools: { coins: 3, snuffer: true, keys: 1, ropes: 2, fogSignals: 1, darts: 3, chloroform: 2 },
     tips: [
       'THE LAST TRAIN · EVERY KIND OF GUARD IS ABOARD',
       'THE BULLION IS IN THE VAN BEHIND THE TENDER',

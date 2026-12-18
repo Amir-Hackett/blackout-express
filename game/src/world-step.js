@@ -5,7 +5,8 @@ import { fadeRipplesAndRings, rippleGuardFootsteps } from './footsteps-tell-wher
 import { updateGuard } from './guard-awareness-states.js';
 import { reachExitUnseen } from './exit-unseen.js';
 import { advanceLine } from './tunnel-darkness.js';
-import { darkenLampsInTunnel, pointIsLamplit, snuffNearestLamp } from './lamp-snuffer.js';
+import { darkenLampsInTunnel, snuffNearestLamp } from './lamp-snuffer.js';
+import { pointIsLamplit } from './lighting-shows-what-is-safe.js';
 import { moveThief } from './thief-movement.js';
 import { climbAtLadder, climbWithRope, sweepOffRoofInTunnel } from './roof-climbing.js';
 import { burnFogSignals, plantFogSignal } from './fog-signal.js';
@@ -15,10 +16,14 @@ import { leaveScentTrail } from './hound-follows-scent.js';
 import { thiefFootstepNoise } from './guard-investigates-noise.js';
 import { liftPrizeAndLoot } from './prize-and-loot.js';
 import { CAMERA, followThief } from './camera-follow.js';
+import { fireDart, flyDarts } from './sleeping-darts.js';
+import { useHands } from './knockout-from-behind.js';
+import { dragSleeper } from './drag-a-sleeper.js';
+import { stepSleepers } from './sleepers-raise-the-alarm.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
-  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, zoom: false, timetable: false, throwAt: null };
+  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, hand: false, plan: false, zoom: false, timetable: false, throwAt: null, dartAt: null };
 }
 
 export function stepWorld(world, input, dt) {
@@ -33,14 +38,18 @@ export function stepWorld(world, input, dt) {
     world.refreshTimer = 0.2;
   }
 
-  if (input.climb) climbAtLadder(world);
-  if (input.rope) climbWithRope(world);
+  const dragging = Boolean(world.thief.dragging);
+  if (input.climb && !dragging) climbAtLadder(world);
+  if (input.rope && !dragging) climbWithRope(world);
   if (input.fog) plantFogSignal(world);
   burnFogSignals(world, dt);
   if (input.snuff && snuffNearestLamp(world)) world.events.push({ type: 'snuff' });
   if (input.lock) lockGangwayDoor(world);
   if (input.throwAt) throwCoin(world, input.throwAt.x, input.throwAt.y);
+  if (input.dartAt) fireDart(world, input.dartAt.x, input.dartAt.y);
+  if (input.hand) useHands(world);
   moveThief(world, input, dt);
+  dragSleeper(world);
   const thief = world.thief;
   thief.lit = !thief.onRoof && pointIsLamplit(world, thief.x, thief.y);
   leaveScentTrail(world, dt);
@@ -48,11 +57,14 @@ export function stepWorld(world, input, dt) {
   liftPrizeAndLoot(world);
 
   for (const guard of world.guards) {
+    if (guard.state === 'asleep') continue;
     updateGuard(guard, world, dt);
     if (world.status !== 'play') break;
   }
+  if (world.status === 'play') stepSleepers(world, dt);
   rippleGuardFootsteps(world, dt);
   flyCoins(world, dt);
+  if (world.status === 'play') flyDarts(world, dt);
   fadeRipplesAndRings(world, dt);
   if (world.status === 'play') sweepOffRoofInTunnel(world);
   if (world.status === 'play') reachExitUnseen(world);

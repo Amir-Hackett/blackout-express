@@ -8,7 +8,7 @@ import { CAMERA, worldToScreen } from './camera-follow.js';
 import { labelSpotClear } from './draw-exit-and-prize-labels.js';
 import { readDetectionMeter } from './detection-you-can-recover-from.js';
 import { patrolRoundSeconds } from './patrols-you-can-learn.js';
-import { pointIsLamplit } from './lamp-snuffer.js';
+import { pointIsLamplit } from './lighting-shows-what-is-safe.js';
 import { darkSpansOnScreen, isDarkAt } from './tunnel-darkness.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';
 import { CALLOUT_SECONDS } from './moment-callouts.js';
@@ -21,7 +21,10 @@ const COLOURS = { calm: '#ffe0a0', warn: '#ffc850', hot: '#ff8a50', alarm: '#ff5
 function guardWords(guard, world) {
   const name = guard.traits.label.toUpperCase();
   const pct = Math.round(guard.awareness * 100);
+  if (guard.state === 'asleep') return guard.found ? { text: `${name} FOUND ASLEEP`, tone: 'alarm' } : { text: `SLEEPING · ${Math.ceil(guard.sleepLeft)}s`, tone: 'dark' };
+  if (guard.drowsy > 0) return { text: `${name} FIGHTS THE DART · ${Math.ceil(guard.drowsy)}s`, tone: 'hot' };
   if (guard.state === 'chasing') return { text: `${name} GIVES CHASE`, tone: 'alarm' };
+  if (guard.waryFor > 0 && guard.state === 'searching') return { text: `${name} WOKE · WARY · ${pct}%`, tone: 'warn' };
   if (guard.sees && pct > 1) return { text: `${name} SEES YOU · ${pct}%`, tone: pct >= 60 ? 'alarm' : 'hot' };
   if (pct > 1 && guard.state !== 'returning') return { text: `LOSING SIGHT · ${pct}%`, tone: 'warn' };
   if (guard.state === 'investigating' || guard.state === 'tracking') return { text: `${name} SEARCHING`, tone: 'warn' };
@@ -39,9 +42,11 @@ function thiefWords(world) {
   if (meter.state === 'spotted') return { text: `SPOTTED · ${pct}%`, tone: 'alarm' };
   if (pct > 1 && world.guards.some((guard) => guard.sees)) return { text: `NEAR MISS · ${pct}%`, tone: pct >= 60 ? 'alarm' : 'hot' };
   if (pct > 1) return { text: `RECOVERING · ${pct}%`, tone: 'warn' };
+  if (thief.dragging) return { text: 'DRAGGING A SLEEPER · SLOW', tone: 'warn' };
   if (thief.onRoof) return { text: 'ON THE ROOF · UNSEEN', tone: 'safe' };
-  if (isDarkAt(thief.x, world.line)) return { text: 'HIDDEN IN THE DARK', tone: 'dark' };
-  if (!pointIsLamplit(world, thief.x, thief.y)) return { text: 'HIDDEN IN SHADOW', tone: 'safe' };
+  const darts = world.level.tools.darts > 0 ? ` · ${world.tools.darts} DART${world.tools.darts === 1 ? '' : 'S'}` : '';
+  if (isDarkAt(thief.x, world.line)) return { text: `HIDDEN IN THE DARK${darts}`, tone: 'dark' };
+  if (!pointIsLamplit(world, thief.x, thief.y)) return { text: `HIDDEN IN SHADOW${darts}`, tone: 'safe' };
   return { text: thief.crouching ? 'IN THE LIGHT · CROUCHED' : 'IN THE LIGHT', tone: 'warn' };
 }
 
@@ -156,7 +161,8 @@ export function drawMomentLabels(context, world) {
   for (const { guard, at } of guards) {
     const words = guardWords(guard, world);
     const heard = guard.moving && !hasLineOfSight(thief.x, thief.y, guard.x, guard.y, world.sightBlockers);
-    placeTag(context, world, at.x, at.y, words.text, heard ? calloutFor(world, 'footsteps') : null, words.tone, 32);
+    const call = guard.state === 'asleep' ? calloutFor(world, guard.found ? 'alarm' : 'asleep') : heard ? calloutFor(world, 'footsteps') : null;
+    placeTag(context, world, at.x, at.y, words.text, call, words.tone, 32);
   }
 
   // Where a searching guard last saw her: a cross on the floor, named.

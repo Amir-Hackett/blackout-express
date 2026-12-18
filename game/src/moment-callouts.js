@@ -12,6 +12,8 @@ export const CALLOUTS = {
   recovered: { text: 'DETECTION YOU CAN RECOVER FROM', sub: 'OUT OF SIGHT, THE ALARM DIES DOWN' },
   footsteps: { text: 'FOOTSTEPS TELL YOU WHERE A GUARD IS', sub: 'THE RINGS CARRY THROUGH WALLS AND THE DARK' },
   roof: { text: 'THE ROOF IS A SECOND WAY THROUGH', sub: 'SAFE IN OPEN COUNTRY · DEADLY IN A TUNNEL' },
+  asleep: { text: 'HE SLEEPS · SLIP PAST BEFORE HE WAKES', sub: 'HE WAKES WARY AND SEARCHES' },
+  alarm: { text: 'A SLEEPER FOUND RAISES THE ALARM', sub: 'LEAVE THEM IN THE DARK OR A COMPARTMENT' },
 };
 
 /** Show a callout unless this train has shown it already. */
@@ -40,6 +42,8 @@ export function updateCallouts(world, dt) {
   }
   const thief = world.thief;
   if (nearMiss) callOut(world, nearMiss);
+  if (world.sleepersFound > 0) callOut(world, 'alarm');
+  else if (world.guards.some((guard) => guard.state === 'asleep')) callOut(world, 'asleep');
   if (world.callout) return;
   if (thief.onRoof && world.time > 1) callOut(world, 'roof');
   else if (isDarkAt(thief.x, world.line)) callOut(world, 'tunnel');

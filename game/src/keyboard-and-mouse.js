@@ -3,12 +3,17 @@
 import { emptyStepInput } from './world-step.js';
 
 const HELD = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
-const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyG: 'rope', KeyB: 'fog', Tab: 'plan', KeyZ: 'zoom', KeyT: 'timetable', KeyP: 'pause', Escape: 'pause', KeyM: 'music', KeyK: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
+const PRESSED = { KeyC: 'crouch', KeyE: 'climb', KeyF: 'snuff', KeyL: 'lock', KeyG: 'rope', KeyB: 'fog', KeyH: 'hand', KeyQ: 'dart', Tab: 'plan', KeyZ: 'zoom', KeyT: 'timetable', KeyP: 'pause', Escape: 'pause', KeyM: 'music', KeyK: 'mute', KeyR: 'restart', Enter: 'confirm', Space: 'confirm' };
 
 export function createKeyboardAndMouse(canvas, view) {
   const held = new Set();
   const pressed = new Set();
   let throwAt = null;
+  let pointer = null;
+  const toView = (event) => {
+    const ratio = window.devicePixelRatio || 1;
+    return { x: (event.clientX * ratio - view.x) / view.scale, y: (event.clientY * ratio - view.y) / view.scale };
+  };
 
   window.addEventListener('keydown', (event) => {
     if (HELD[event.code]) held.add(HELD[event.code]);
@@ -21,11 +26,17 @@ export function createKeyboardAndMouse(canvas, view) {
     if (HELD[event.code]) held.delete(HELD[event.code]);
   });
   window.addEventListener('blur', () => held.clear());
+  canvas.addEventListener('pointermove', (event) => {
+    pointer = toView(event);
+  });
+  // The left button throws a coin; the right button (or Q, at the pointer) fires a sleeping dart.
   canvas.addEventListener('pointerdown', (event) => {
-    const ratio = window.devicePixelRatio || 1;
-    const x = (event.clientX * ratio - view.x) / view.scale;
-    const y = (event.clientY * ratio - view.y) / view.scale;
-    throwAt = { x, y };
+    pointer = toView(event);
+    if (event.button === 2) {
+      pressed.add('dart');
+      return;
+    }
+    throwAt = pointer;
     pressed.add('click');
   });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -43,6 +54,8 @@ export function createKeyboardAndMouse(canvas, view) {
       input.lock = pressed.has('lock');
       input.rope = pressed.has('rope');
       input.fog = pressed.has('fog');
+      input.hand = pressed.has('hand');
+      input.dartAt = screen === 'play' && pressed.has('dart') && pointer ? pointer : null;
       input.plan = pressed.has('plan');
       input.zoom = pressed.has('zoom');
       input.pause = pressed.has('pause');

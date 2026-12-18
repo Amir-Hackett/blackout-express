@@ -4,6 +4,8 @@ import { ladderWithinReach, roofDangerSeconds, roofIsDeadlySoon } from './roof-c
 import { isDarkAt } from './tunnel-darkness.js';
 import { lampWithinReach } from './lamp-snuffer.js';
 import { doorWithinReach } from './latch-key-doors.js';
+import { knockoutTarget } from './knockout-from-behind.js';
+import { sleeperWithinReach } from './drag-a-sleeper.js';
 
 export function contextHint(world) {
   const thief = world.thief;
@@ -21,6 +23,9 @@ export function contextHint(world) {
   if (lamp && lamp.lantern) return 'F · SNUFF HIS LANTERN';
   if (lamp) return dark ? 'F · SNUFF IT NOW · IT STAYS OUT AFTER THE TUNNEL' : 'F · SNUFF THE LAMP';
   if (world.tools.keys > 0 && doorWithinReach(world)) return 'L · LOCK THE GANGWAY DOOR';
+  if (thief.dragging) return 'DRAG HIM INTO THE DARK OR A COMPARTMENT · H LETS GO';
+  if (world.tools.chloroform > 0 && knockoutTarget(world)) return 'H · CHLOROFORM: HE HAS NOT SEEN YOU';
+  if (sleeperWithinReach(world)) return 'H · TAKE HOLD AND DRAG HIM OUT OF SIGHT';
   if (!world.thief.hasPrize) return 'FIND THE PRIZE · TAB SHOWS EVERY ROUND';
   return 'REACH THE EXIT UNSEEN';
 }
