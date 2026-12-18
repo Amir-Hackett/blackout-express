@@ -2,8 +2,9 @@
 // ten trains with their class, carriages, tunnels and guards; the six kinds of guard, each drawn and
 // named with what he does; the seven tools; and the roof. Counted from the level data.
 import { DART, GUARD_KINDS, KNOCKOUT, VIEW } from './tuning-numbers.js';
-import { LEVELS, countLineTotals } from './level-layouts.js';
-import { CLASS_ORDER, classOf, countClassTotals } from './difficulty-classes.js';
+import { LEVELS } from './level-layouts.js';
+import { drawTotalsStrip } from './draw-opening-banner.js';
+import { classOf, countClassTotals } from './difficulty-classes.js';
 import { LIVERIES } from './carriage-interiors.js';
 import { drawPersonGuard } from './draw-guard-silhouettes.js';
 import { drawHoundFromAbove } from './draw-hound.js';
@@ -110,12 +111,11 @@ export function drawTimetableScreen(context) {
   g.addColorStop(0, '#0d1430');
   g.addColorStop(1, '#070a18');
   box(context, g, 0, 0, VIEW.width, VIEW.height);
-  const totals = countLineTotals();
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  write(context, 'The Timetable', VIEW.width / 2, 62, `bold 60px ${SERIF}`, '#f0cf7a');
-  write(context, `${totals.levels} TRAINS · ${CLASS_ORDER.length} CLASSES · ${totals.guardKinds} KINDS OF GUARD · ${totals.tools} TOOLS · ${totals.tunnels} TUNNELS`, VIEW.width / 2, 102, `900 28px ${SANS}`, '#ffe2a0');
-  box(context, '#c9a25a', 40, 114, VIEW.width - 80, 2);
+  write(context, 'The Timetable', VIEW.width / 2, 46, `bold 44px ${SERIF}`, '#f0cf7a');
+  drawTotalsStrip(context, 56, { size: 28, word: 11, gap: 6 });
+  box(context, '#c9a25a', 40, 117, VIEW.width - 80, 2);
   drawClassLadder(context, 124);
 
   // The ten trains, down the left.
