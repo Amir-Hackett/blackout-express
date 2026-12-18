@@ -5,20 +5,20 @@ import { castVisionCone } from './vision-cones.js';
 import { coneHalfAngleOf, coneIsLit, coneReachOf } from './cones-react-as-you-expect.js';
 import { tracePolygon } from './paint-helpers.js';
 
-/** The colour a guard's cone takes for his state: gold on his round, to red when he gives chase. */
+/** The colour a guard's cone takes for his state, in three steps the key names: calm gold on his
+ * round, wary orange once he has noticed or is looking, alert red when he gives chase. */
+export const CONE_KEY = [['CALM', [255, 204, 90]], ['WARY', [255, 125, 35]], ['ALERT', [240, 50, 50]]];
 export function coneColourFor(guard) {
   if (guard.traits.torch && guard.tunnel) return [200, 225, 255];
   switch (guard.state) {
     case 'chasing':
-      return [240, 60, 50];
+      return CONE_KEY[2][1];
     case 'searching':
-      return [245, 110, 40];
     case 'investigating':
-      return [250, 140, 40];
     case 'noticed':
-      return [255, 170, 50];
+      return CONE_KEY[1][1];
     default:
-      return [255, 204, 90];
+      return CONE_KEY[0][1];
   }
 }
 

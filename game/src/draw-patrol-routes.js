@@ -3,6 +3,7 @@
 import { patrolRoundSeconds } from './patrols-you-can-learn.js';
 import { disc } from './paint-helpers.js';
 import { worldToScreen } from './camera-follow.js';
+import { VIEW } from './tuning-numbers.js';
 
 const ROUTE_GOLD = [255, 214, 120];
 const ROUTE_NOSE = [200, 160, 120];
@@ -41,10 +42,14 @@ export function drawRoundTimes(context, world, isClear) {
   context.textBaseline = 'middle';
   context.font = 'bold 18px "Helvetica Neue", Arial, sans-serif';
   for (const guard of world.guards) {
+    // A sleeper walks no round: the plan view tags him with his sleep instead.
+    if (guard.state === 'asleep') continue;
     const at = roundBadgeAnchor(world, guard);
     const text = `${Math.round(patrolRoundSeconds(guard))}s ROUND`;
     const w = context.measureText(text).width + 14;
-    const spot = [[at.x - w / 2, at.y - 34], [at.x - w / 2, at.y + 10], [at.x + 10, at.y - 12], [at.x - w - 10, at.y - 12]].find(([x, y]) => isClear(world, x, y, w, 24, 8));
+    const spot = [[at.x - w / 2, at.y - 34], [at.x - w / 2, at.y + 10], [at.x + 10, at.y - 12], [at.x - w - 10, at.y - 12],
+      [at.x - w / 2, at.y - 66], [at.x - w / 2, at.y + 42], [at.x + 30, at.y - 46], [at.x - w - 30, at.y - 46], [at.x + 30, at.y + 22], [at.x - w - 30, at.y + 22]]
+      .find(([x, y]) => x >= 6 && x + w <= VIEW.width - 6 && isClear(world, x, y, w, 24, 8));
     if (!spot) continue;
     const [x, y] = spot;
     world.screenLabels?.push({ x, y, w, h: 24 });

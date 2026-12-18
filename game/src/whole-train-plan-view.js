@@ -5,12 +5,13 @@ import { worldToScreen } from './camera-follow.js';
 import { darkSpansOnScreen } from './tunnel-darkness.js';
 import { drawRoundTimes, roundBadgeAnchor } from './draw-patrol-routes.js';
 import { labelSpotClear } from './draw-exit-and-prize-labels.js';
+import { thiefWords } from './draw-moment-labels.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 
 /** A label in a dark box with a gold rule, at (x, y) its top centre. Returns its box. */
-function planLabel(context, text, x, y, size, colour) {
-  context.font = `bold ${size}px ${SANS}`;
+function planLabel(context, text, x, y, size, colour, weight = 'bold') {
+  context.font = `${weight} ${size}px ${SANS}`;
   const w = context.measureText(text).width + 24;
   const h = size + 14;
   const left = Math.max(8, Math.min(VIEW.width - w - 8, x - w / 2));
@@ -55,8 +56,31 @@ export function drawPlanViewLabels(context, world) {
   context.beginPath();
   context.arc(wren.x, wren.y, 20, 0, Math.PI * 2);
   context.stroke();
-  const tagY = [wren.y - 58, wren.y + 26].find((y) => labelSpotClear(world, wren.x - 30, y, 60, 32, 2)) ?? wren.y - 58;
-  planLabel(context, 'YOU', wren.x, tagY, 18, '#7df0ff');
+  // Her tag says where she stands as well: in the light, in shadow, in the dark.
+  const you = `YOU · ${thiefWords(world).text.replace(/ · \d+ DARTS?$/, '')}`;
+  context.font = `bold 20px ${SANS}`;
+  const youW = context.measureText(you).width + 24;
+  const youX = Math.max(8, Math.min(VIEW.width - youW - 8, wren.x - youW / 2));
+  const tagY = [wren.y - 60, wren.y + 26, wren.y + 60].find((y) => labelSpotClear(world, youX, y, youW, 34, 6)) ?? wren.y - 60;
+  planLabel(context, you, wren.x, tagY, 20, '#7df0ff');
+
+  // Every sleeper tagged large with the seconds he has left, so the darts read from the whole train.
+  for (const guard of world.guards) {
+    if (guard.state !== 'asleep') continue;
+    const at = worldToScreen(camera, guard.x, guard.y);
+    const text = guard.found ? 'FOUND ASLEEP' : `SLEEPING · ${Math.ceil(guard.sleepLeft)}s`;
+    context.font = `900 26px ${SANS}`;
+    const w = context.measureText(text).width + 24;
+    const x = Math.max(8, Math.min(VIEW.width - w - 8, at.x - w / 2));
+    const y = [at.y - 78, at.y + 30, at.y - 112].find((top) => labelSpotClear(world, x, top, w, 40, 4)) ?? at.y - 78;
+    const label = planLabel(context, text, at.x, y, 26, guard.found ? '#ff5a40' : '#9fb4ff', '900');
+    context.strokeStyle = '#9fb4ff';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(at.x, y < at.y ? label.y + label.h : label.y);
+    context.lineTo(at.x, y < at.y ? at.y - 14 : at.y + 14);
+    context.stroke();
+  }
 
   // The headline over one guard's round, with a rule down to it.
   const guard = headlineGuard(world);

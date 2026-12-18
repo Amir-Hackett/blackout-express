@@ -35,7 +35,7 @@ function guardWords(guard, world) {
 }
 
 /** What the thief's state is right now, with the meter's number when it is filling. */
-function thiefWords(world) {
+export function thiefWords(world) {
   const thief = world.thief;
   const meter = readDetectionMeter(world);
   const pct = Math.round(meter.value * 100);

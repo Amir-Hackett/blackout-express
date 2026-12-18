@@ -291,16 +291,38 @@ export const LINE_LEGS = [[0], [1, 5], [2, 6], [3, 7], [4, 8], [9]];
 /** Totals counted from the data above, for the cover strip: nothing on screen claims more than this. */
 export function countLineTotals() {
   const kinds = new Set();
-  let tunnels = 0;
-  let guards = 0;
-  for (const level of LEVELS) {
-    tunnels += level.tunnels.length;
-    for (const guard of level.guards) {
-      kinds.add(guard.kind);
-      guards += 1;
-    }
-  }
-  return { levels: LEVELS.length, guardKinds: kinds.size, guards, tunnels, tools: TOOL_NAMES.length };
+  const sum = (pick) => LEVELS.reduce((total, level) => total + pick(level), 0);
+  for (const level of LEVELS) for (const guard of level.guards) kinds.add(guard.kind);
+  return {
+    levels: LEVELS.length,
+    classes: new Set(LEVELS.map((level) => level.ticket)).size,
+    carriages: sum((level) => level.cars.length),
+    tunnels: sum((level) => level.tunnels.length),
+    guards: sum((level) => level.guards.length),
+    guardKinds: kinds.size,
+    armed: sum((level) => level.guards.filter((guard) => guard.armed).length),
+    tools: TOOL_NAMES.length,
+    darts: sum((level) => level.tools.darts ?? 0),
+    doses: sum((level) => level.tools.chloroform ?? 0),
+    loot: sum((level) => level.loot.length),
+    junctions: LINE_LEGS.filter((leg) => leg.length > 1).length,
+    nights: LINE_LEGS.reduce((routes, leg) => routes * leg.length, 1),
+  };
+}
+
+/** The line's biggest true totals as tiles for the cover strip, the Timetable and the title, largest first. */
+export function lineTotalTiles() {
+  const t = countLineTotals();
+  return [
+    [t.guards, `GUARDS · ${t.guardKinds} KINDS`],
+    [t.carriages, 'CARRIAGES'],
+    [t.loot, 'PIECES OF LOOT'],
+    [t.tunnels, 'TUNNELS'],
+    [t.darts, 'SLEEPING DARTS'],
+    [t.nights, 'DIFFERENT NIGHTS'],
+    [t.levels, `TRAINS · ${t.classes} CLASSES`],
+    [t.tools, 'TOOLS'],
+  ].sort((a, b) => b[0] - a[0]);
 }
 
 export const TOOL_NAMES = ['coin', 'snuffer', 'latch key', 'rope', 'fog signal', 'sleeping dart', 'chloroform'];

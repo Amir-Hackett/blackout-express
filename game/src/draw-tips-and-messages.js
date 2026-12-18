@@ -1,6 +1,7 @@
-// The level's tips in turn, any message, and the plan view's key, in a card in the lower scenery band.
+// The level's tips in turn, any message, and the plan view's key, in the lower scenery band.
 import { VIEW } from './tuning-numbers.js';
 import { box } from './paint-helpers.js';
+import { CONE_KEY } from './draw-vision-cones.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 
@@ -17,11 +18,45 @@ export function drawTipsAndMessages(context, world) {
   }
   const tips = world.level.tips;
   if (world.camera.plan > 0.6) {
-    tipCard(context, world.planView ? 'PLAN VIEW · EVERY ROUND TIMED · TAB TO GO BACK TO WREN' : 'THE WHOLE TRAIN · TAB SHOWS IT AGAIN');
+    drawPlanKey(context, world.planView ? 'TAB · BACK TO WREN' : 'TAB SHOWS IT AGAIN');
     return;
   }
   if (!tips || world.time < 2) return;
   tipCard(context, tips[Math.floor((world.time - 2) / 8) % tips.length]);
+}
+
+/** The plan view's key in the lower-left corner of the scenery band, off the train: the three cone
+ * colours, the tunnel's dark, a sleeper, and how to go back. */
+function drawPlanKey(context, back) {
+  const items = [
+    ...CONE_KEY.map(([word, [r, g, b]]) => ({ word, swatch: `rgb(${r},${g},${b})` })),
+    { word: 'TUNNEL DARK = SAFE', swatch: '#141a36', edge: '#8fb4ff' },
+    { word: 'SLEEPER', swatch: '#9fb4ff' },
+    { word: back },
+  ];
+  context.font = `bold 19px ${SANS}`;
+  context.textAlign = 'left';
+  let width = 32 + context.measureText('CONES').width + 14;
+  for (const item of items) width += (item.swatch ? 24 : 0) + context.measureText(item.word).width + 22;
+  box(context, 'rgba(8,12,30,0.82)', 16, 652, width, 38);
+  context.fillStyle = '#ffd678';
+  context.fillText('CONES', 32, 678);
+  let x = 32 + context.measureText('CONES').width + 14;
+  for (const item of items) {
+    if (item.swatch) {
+      box(context, item.swatch, x, 662, 18, 18);
+      if (item.edge) {
+        context.strokeStyle = item.edge;
+        context.lineWidth = 2;
+        context.strokeRect(x + 1, 663, 16, 16);
+      }
+      x += 24;
+    }
+    context.fillStyle = item.swatch ? '#e8dfc4' : '#8f9ac0';
+    context.fillText(item.word, x, 678);
+    x += context.measureText(item.word).width + 22;
+  }
+  context.textAlign = 'center';
 }
 
 /** One line of advice in a dark card in the lower scenery band. */

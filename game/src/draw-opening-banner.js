@@ -1,7 +1,7 @@
 // The hook line and the line's real totals, over the scenery as the first train opens and over every
 // plan view of the whole train.
 import { VIEW } from './tuning-numbers.js';
-import { countLineTotals } from './level-layouts.js';
+import { lineTotalTiles } from './level-layouts.js';
 import { box, write } from './paint-helpers.js';
 import { tunnelForecastAt } from './tunnel-darkness.js';
 
@@ -35,7 +35,6 @@ export function drawOpeningBanner(context, world, pinned = false) {
   const plan = world.camera.plan > 0.6;
   if (!pinned && !plan && (age > BANNER_SECONDS || world.levelIndex !== 0)) return;
   const alpha = pinned ? 1 : plan ? Math.min(1, (world.camera.plan - 0.6) / 0.3) : Math.min(1, (BANNER_SECONDS - age) / 1.5, 0.2 + age * 2);
-  const totals = countLineTotals();
   context.save();
   context.globalAlpha = Math.max(0, alpha);
   context.textAlign = 'center';
@@ -44,11 +43,31 @@ export function drawOpeningBanner(context, world, pinned = false) {
   write(context, HOOK_LINE, VIEW.width / 2 + 3, 131, `bold 40px ${SERIF}`, 'rgba(5,8,20,0.9)');
   context.fillStyle = '#ffe2a0';
   context.fillText(HOOK_LINE, VIEW.width / 2, 128);
-  context.font = `bold 20px ${SANS}`;
-  const strip = `${totals.levels} TRAINS · ${totals.guardKinds} KINDS OF GUARD · ${totals.tools} TOOLS · ${totals.tunnels} TUNNELS`;
-  const w = context.measureText(strip).width + 36;
-  box(context, 'rgba(5,8,20,0.7)', VIEW.width / 2 - w / 2, 142, w, 30);
-  context.fillStyle = '#c9cfe6';
-  context.fillText(strip, VIEW.width / 2, 164);
+  drawTotalsStrip(context, 142);
   context.restore();
+}
+
+/** The line's real totals in one strip of tiles, a heavy number over its word, centred, top at y. */
+export function drawTotalsStrip(context, y, { size = 42, word = 15, gap = 8 } = {}) {
+  const tiles = lineTotalTiles().map(([n, text]) => {
+    context.font = `900 ${size}px ${SANS}`;
+    const nw = context.measureText(String(n)).width;
+    context.font = `800 ${word}px ${SANS}`;
+    return { n, text, w: Math.max(nw, context.measureText(text).width) + 22 };
+  });
+  const h = size + word + 18;
+  const total = tiles.reduce((s, t) => s + t.w, 0) + gap * (tiles.length - 1);
+  let x = VIEW.width / 2 - total / 2;
+  context.save();
+  context.textAlign = 'center';
+  context.textBaseline = 'alphabetic';
+  for (const tile of tiles) {
+    box(context, 'rgba(5,8,20,0.82)', x, y, tile.w, h);
+    box(context, '#ffd060', x, y + h - 3, tile.w, 3);
+    write(context, String(tile.n), x + tile.w / 2, y + size + 2, `900 ${size}px ${SANS}`, '#ffe2a0');
+    write(context, tile.text, x + tile.w / 2, y + size + word + 8, `800 ${word}px ${SANS}`, '#c9cfe6');
+    x += tile.w + gap;
+  }
+  context.restore();
+  return { x: VIEW.width / 2 - total / 2, y, w: total, h };
 }
