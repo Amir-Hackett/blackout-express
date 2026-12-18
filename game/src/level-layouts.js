@@ -3,6 +3,9 @@
 // carriage's left edge). A route is a loop of waypoints [car, rx, y, wait seconds]. Each train rides
 // in a class (the ticket); an armed guard (First Class inspectors) fires instead of giving chase.
 
+/** First Class's own carriage, on the back of every First Class train: a sleeping car a quarter again as long. */
+const FIRST_CLASS_SLEEPER = { type: 'sleeper', length: 470, closed: [true, false, true, true, false, true] };
+
 export const LEVELS = [
   {
     id: 'sleeper',
@@ -116,17 +119,18 @@ export const LEVELS = [
     name: 'The Engine',
     station: 'Blackfell Siding',
     frontX: 1200,
-    cars: [{ type: 'engine', length: 400 }, { type: 'tender', length: 280 }, { type: 'mail' }],
+    cars: [{ type: 'engine', length: 400 }, { type: 'tender', length: 280 }, { type: 'mail' }, FIRST_CLASS_SLEEPER],
     tunnels: [{ at: 9, dark: 12 }, { at: 36, dark: 9 }, { at: 60, dark: 12 }],
     cycle: 84,
     start: [2, 40, 300, 'roof'],
     prize: { car: 2, rx: 300, y: 380, name: 'Payroll Strongbox' },
-    loot: [[2, 60, 470], [1, 140, 270], [0, 60, 470]],
+    loot: [[2, 60, 470], [1, 140, 270], [0, 60, 470], [3, 80, 306]],
     exit: { side: 'front', label: 'EXIT · JUMP TO SIDING' },
     guards: [
       { kind: 'inspector', armed: true, route: [[2, 40, 388, 1.2], [2, 340, 388, 1.2]] },
       { kind: 'conductor', route: [[1, 20, 270, 0.8], [1, 255, 270, 0], [1, 255, 506, 0.8], [1, 20, 506, 0]] },
       { kind: 'hound', route: [[0, 92, 280, 0.5], [0, 370, 276, 0.6], [0, 92, 280, 0], [0, 92, 500, 0.5], [0, 370, 500, 0.6], [0, 92, 500, 0]] },
+      { kind: 'conductor', route: [[3, 40, 388, 1.5], [3, 430, 388, 1.5]] },
     ],
     tools: { coins: 3, snuffer: true, keys: 1, darts: 3, chloroform: 2 },
     tips: [
@@ -229,12 +233,13 @@ export const LEVELS = [
       { type: 'sleeper', closed: [false, true, true, true, false, true] },
       { type: 'sleeper', closed: [true, true, false, false, true, true] },
       { type: 'baggage' },
+      FIRST_CLASS_SLEEPER,
     ],
     tunnels: [{ at: 8, dark: 9 }, { at: 28, dark: 11 }, { at: 50, dark: 8 }, { at: 72, dark: 12 }],
     cycle: 96,
     start: [0, 300, 388, 'roof'],
     prize: { car: 2, rx: 300, y: 290, name: 'Ambassador\'s Dispatches' },
-    loot: [[0, 68, 290], [1, 185, 490], [2, 68, 490], [3, 240, 300]],
+    loot: [[0, 68, 290], [1, 185, 490], [2, 68, 490], [3, 240, 300], [4, 80, 306]],
     exit: { side: 'rear', label: 'EXIT · UNCOUPLE' },
     guards: [
       { kind: 'conductor', route: [[0, 40, 388, 1.2], [0, 340, 388, 1.2]] },
@@ -257,12 +262,12 @@ export const LEVELS = [
     name: 'The Bullion Special',
     station: 'Greyhaven Terminus',
     frontX: 1200,
-    cars: [{ type: 'engine', length: 400 }, { type: 'tender', length: 280 }, { type: 'mail' }, { type: 'lounge' }, { type: 'sleeper', closed: [true, true, false, true, false, true] }],
+    cars: [{ type: 'engine', length: 400 }, { type: 'tender', length: 280 }, { type: 'mail' }, { type: 'lounge' }, { type: 'sleeper', closed: [true, true, false, true, false, true] }, FIRST_CLASS_SLEEPER],
     tunnels: [{ at: 8, dark: 14 }, { at: 34, dark: 10 }, { at: 58, dark: 16 }, { at: 90, dark: 10 }],
     cycle: 116,
     start: [4, -28, 388],
     prize: { car: 2, rx: 190, y: 388, name: 'The Bullion Chest' },
-    loot: [[4, 185, 290], [3, 180, 352], [3, 330, 480], [2, 60, 470], [1, 140, 270], [0, 60, 470]],
+    loot: [[4, 185, 290], [3, 180, 352], [3, 330, 480], [2, 60, 470], [1, 140, 270], [0, 60, 470], [5, 80, 306]],
     exit: { side: 'front', label: 'EXIT · JUMP TO SIDING' },
     guards: [
       { kind: 'conductor', route: [[4, 40, 388, 1.2], [4, 340, 388, 1.2]] },
