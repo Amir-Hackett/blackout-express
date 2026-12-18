@@ -14,11 +14,11 @@ import { lockGangwayDoor } from './latch-key-doors.js';
 import { leaveScentTrail } from './hound-follows-scent.js';
 import { thiefFootstepNoise } from './guard-investigates-noise.js';
 import { liftPrizeAndLoot } from './prize-and-loot.js';
-import { followThief } from './camera-follow.js';
+import { CAMERA, followThief } from './camera-follow.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
-  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, throwAt: null };
+  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, zoom: false, throwAt: null };
 }
 
 export function stepWorld(world, input, dt) {
@@ -59,6 +59,7 @@ export function stepWorld(world, input, dt) {
   if (world.messageTime > 0) world.messageTime -= dt;
   if (world.status === 'play') updateCallouts(world, dt);
   if (input.plan) world.planView = !world.planView;
+  if (input.zoom) world.framing = (world.framing + 1) % CAMERA.framings.length;
   followThief(world.camera, world, dt);
   return world.events;
 }

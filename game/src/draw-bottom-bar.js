@@ -1,10 +1,8 @@
-// The bottom bar: the detection meter under its title, with its cause and cure in words, the alert
-// level, and the tools in hand.
+// The bottom bar: the detection meter under its title, with its cause and cure in words, and the
+// controls. The alert and the tools sit in the top bar.
 import { readDetectionMeter } from './detection-you-can-recover-from.js';
-import { ALERT, LAYOUT, VIEW } from './tuning-numbers.js';
-import { describeAlert } from './train-alert-level.js';
+import { LAYOUT, VIEW } from './tuning-numbers.js';
 import { contextHint } from './context-hints.js';
-import { drawCoinIcon, drawFogSignalIcon, drawKeyIcon, drawRopeIcon, drawSnufferIcon } from './draw-tool-icons.js';
 import { box, disc, write } from './paint-helpers.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
@@ -58,7 +56,7 @@ export function drawBottomBar(context, world) {
   const line = (text, y, font, fill) => {
     context.font = font;
     context.fillStyle = fill;
-    context.fillText(text, 392, y, 500);
+    context.fillText(text, 392, y, 520);
   };
   if (meter.value > 0.02 || meter.guard) {
     line(meter.cause, hudTop + 34, `bold 20px ${SANS}`, colour);
@@ -68,38 +66,9 @@ export function drawBottomBar(context, world) {
     line(contextHint(world), hudTop + 62, `18px ${SANS}`, '#8f9ac0');
   }
 
-  // Alert pips and tools, at the right.
+  // The controls, at the right, for the player who has just sat down.
   context.textAlign = 'right';
-  write(context, `ALERT · ${describeAlert(world.alert)}`, VIEW.width - 20, hudTop + 30, `bold 18px ${SANS}`, world.alert > 0 ? '#ff7a50' : '#8f9ac0');
-  for (let index = 0; index < ALERT.max; index += 1) {
-    disc(context, index < world.alert ? '#ff4a3a' : '#2c3354', VIEW.width - 30 - index * 22, hudTop + 54, 8);
-  }
-  let x = 908;
+  write(context, 'WASD MOVE · C CROUCH · E CLIMB', VIEW.width - 20, hudTop + 34, `bold 18px ${SANS}`, '#7d86a6');
+  write(context, 'TAB PLAN · Z WIDE · CLICK THROW', VIEW.width - 20, hudTop + 62, `bold 18px ${SANS}`, '#7d86a6');
   context.textAlign = 'left';
-  context.font = `bold 22px ${SANS}`;
-  const count = (value, dx) => {
-    context.fillStyle = '#f4ecd8';
-    context.fillText(`${value}`, x + dx, hudTop + 52);
-  };
-  drawCoinIcon(context, x, hudTop + 44, world.tools.coins === 0);
-  count(world.tools.coins, 14);
-  x += 46;
-  if (world.tools.snuffer) {
-    drawSnufferIcon(context, x, hudTop + 44);
-    x += 36;
-  }
-  if (world.level.tools.keys > 0) {
-    drawKeyIcon(context, x, hudTop + 44);
-    count(world.tools.keys, 20);
-    x += 50;
-  }
-  if (world.level.tools.ropes > 0) {
-    drawRopeIcon(context, x + 8, hudTop + 44);
-    count(world.tools.ropes, 20);
-    x += 50;
-  }
-  if (world.level.tools.fogSignals > 0) {
-    drawFogSignalIcon(context, x + 8, hudTop + 44);
-    count(world.tools.fogSignals, 20);
-  }
 }

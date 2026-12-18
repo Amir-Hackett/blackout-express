@@ -24,8 +24,9 @@ export function tracePolygon(context, points) {
   context.closePath();
 }
 
-export function write(context, text, x, y, font, colour) {
+export function write(context, text, x, y, font, colour, maxWidth) {
   context.font = font;
   context.fillStyle = colour;
-  context.fillText(text, x, y);
+  if (maxWidth) context.fillText(text, x, y, maxWidth);
+  else context.fillText(text, x, y);
 }

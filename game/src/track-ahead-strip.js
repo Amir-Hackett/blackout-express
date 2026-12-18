@@ -1,27 +1,16 @@
 // The strip along the top: the line ahead, each coming tunnel as long as it is, and a countdown to
 // when the dark reaches the thief's spot and how long it lasts. The tunnel is a plan, not a surprise.
-import { LAYOUT, TRAIN_SPEED, VIEW } from './tuning-numbers.js';
+import { TRAIN_SPEED } from './tuning-numbers.js';
 import { LIVERIES } from './carriage-interiors.js';
 import { trackPositionAt, tunnelForecastAt } from './tunnel-darkness.js';
 import { box, write } from './paint-helpers.js';
 
-const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = '"Helvetica Neue", Arial, sans-serif';
-const STRIP = { left: 330, right: 930, y: 46, aheadSeconds: 34 };
+const AHEAD_SECONDS = 34;
 
-export function drawTrackAheadStrip(context, world, levelNumber) {
-  const { stripBottom } = LAYOUT;
-  const g = context.createLinearGradient(0, 0, 0, stripBottom);
-  g.addColorStop(0, '#0b1024');
-  g.addColorStop(1, '#141a33');
-  box(context, g, 0, 0, VIEW.width, stripBottom);
-  box(context, '#c9a25a', 0, stripBottom - 2, VIEW.width, 2);
-
-  context.textAlign = 'left';
-  context.textBaseline = 'alphabetic';
-  write(context, 'Blackout Express', 20, 38, `bold 28px ${SERIF}`, '#f0cf7a');
-  write(context, `${levelNumber} · ${world.level.name}`, 20, 68, `20px ${SERIF}`, '#c9cfe6');
-
+/** The line from just behind the train to 34 s ahead, drawn between strip.left and strip.right. */
+export function drawTrackAheadStrip(context, world, strip) {
+  const STRIP = { ...strip, aheadSeconds: AHEAD_SECONDS };
   const train = world.train;
   const line = world.line;
   const rearX = train.cars[train.cars.length - 1].x;
@@ -33,9 +22,9 @@ export function drawTrackAheadStrip(context, world, levelNumber) {
 
   context.save();
   context.beginPath();
-  context.rect(STRIP.left - 4, 8, STRIP.right - STRIP.left + 8, stripBottom - 14);
+  context.rect(STRIP.left - 4, 4, STRIP.right - STRIP.left + 8, STRIP.y + 14);
   context.clip();
-  box(context, '#1d2442', STRIP.left, STRIP.y - 14, STRIP.right - STRIP.left, 28);
+  box(context, '#1d2442', STRIP.left, STRIP.y - 12, STRIP.right - STRIP.left, 24);
   // Every coming tunnel, as long as it is, under its mountain.
   for (const span of line.spans) {
     if (span.end < from || span.start > to) continue;
@@ -78,16 +67,19 @@ export function drawTrackAheadStrip(context, world, levelNumber) {
   context.fill();
   context.fillRect(you - 1.5, STRIP.y - 12, 3, 24);
   context.restore();
+}
 
-  // The countdown for the thief's own spot.
-  const forecast = tunnelForecastAt(world.thief.x, line);
+/** The countdown for the thief's own spot, right-aligned at x: when the dark comes, and for how long. */
+export function drawTunnelCountdown(context, world, x, rowOne, rowTwo) {
+  const forecast = tunnelForecastAt(world.thief.x, world.line);
   context.textAlign = 'right';
   const seconds = Math.max(0, Math.ceil(forecast.seconds));
   if (forecast.inside) {
-    write(context, `DARK HERE · ${seconds}s LEFT`, VIEW.width - 20, 38, `bold 28px ${SANS}`, '#9fb4ff');
-    write(context, 'LAMPS AND CONES ARE OUT', VIEW.width - 20, 68, `20px ${SANS}`, '#c9cfe6');
+    write(context, `DARK HERE · ${seconds}s`, x, rowOne, `bold 24px ${SANS}`, '#9fb4ff');
+    write(context, 'LAMPS AND CONES OUT', x, rowTwo, `bold 19px ${SANS}`, '#c9cfe6');
   } else {
-    write(context, `NEXT TUNNEL ${seconds}s`, VIEW.width - 20, 38, `bold 28px ${SANS}`, seconds <= 3 ? '#ffd060' : '#f4ecd8');
-    write(context, `DARK FOR ${Math.round(forecast.length)}s`, VIEW.width - 20, 68, `20px ${SANS}`, '#c9cfe6');
+    write(context, `NEXT TUNNEL ${seconds}s`, x, rowOne, `bold 24px ${SANS}`, seconds <= 3 ? '#ffd060' : '#f4ecd8');
+    write(context, `DARK FOR ${Math.round(forecast.length)}s`, x, rowTwo, `bold 19px ${SANS}`, '#c9cfe6');
   }
+  context.textAlign = 'left';
 }

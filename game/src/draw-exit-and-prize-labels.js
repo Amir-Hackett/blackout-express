@@ -7,12 +7,13 @@ import { box } from './paint-helpers.js';
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 
 /** Whether a label box on screen keeps clear of every person (by `clearance` px) and every lit cone. */
-export function labelSpotClear(world, bx, by, bw, bh, clearance) {
+export function labelSpotClear(world, bx, by, bw, bh, clearance, keepOffPrize = true) {
   const camera = world.camera;
   for (const other of world.screenLabels ?? []) {
     if (bx < other.x + other.w + 4 && bx + bw + 4 > other.x && by < other.y + other.h + 4 && by + bh + 4 > other.y) return false;
   }
-  for (const who of [world.thief, ...world.guards]) {
+  const prize = world.prize.taken || !keepOffPrize ? [] : [world.prize];
+  for (const who of [world.thief, ...world.guards, ...prize]) {
     const q = worldToScreen(camera, who.x, who.y);
     if (q.x > bx - clearance && q.x < bx + bw + clearance && q.y > by - clearance && q.y < by + bh + clearance) return false;
   }
@@ -79,7 +80,7 @@ export function drawExitAndPrizeLabels(context, world) {
     // The label goes above, below, right or left of the prize, whichever first keeps clear of Wren,
     // every guard and every cone; with no side free it fades rather than cover anyone.
     const spots = [[p.x - 34, p.y - 58], [p.x - 34, p.y + 34], [p.x + 30, p.y - 12], [p.x - 98, p.y - 12]];
-    const free = spots.find(([bx, by]) => labelSpotClear(world, bx, by, 68, 24, 40));
+    const free = spots.find(([bx, by]) => labelSpotClear(world, bx, by, 68, 24, 40, false));
     const [bx, by] = free ?? spots[0];
     context.save();
     context.globalAlpha = free ? 1 : 0.25;

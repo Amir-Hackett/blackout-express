@@ -4,6 +4,8 @@ import { LAYOUT, VIEW } from './tuning-numbers.js';
 
 export const CAMERA = {
   zoom: 1.42,
+  /** The close-up framings Z steps through: near on the thief, then wide enough for a carriage and a half each side. */
+  framings: [1.42, 1.2],
   /** The play band on screen, between the track strip and the bottom bar. */
   screenTop: LAYOUT.stripBottom,
   screenBottom: LAYOUT.hudTop,
@@ -69,7 +71,9 @@ export function followThief(camera, world, dt) {
   const planGoal = wantsWholeTrain(world) ? 1 : 0;
   camera.plan += Math.sign(planGoal - camera.plan) * Math.min(Math.abs(planGoal - camera.plan), dt * CAMERA.planEase);
   const eased = camera.plan * camera.plan * (3 - 2 * camera.plan);
-  camera.zoom = CAMERA.zoom + (camera.wholeZoom - CAMERA.zoom) * eased;
+  const close = CAMERA.framings[world.framing ?? 0];
+  camera.close = (camera.close ?? close) + (close - (camera.close ?? close)) * Math.min(1, dt * CAMERA.planEase * 1.5);
+  camera.zoom = camera.close + (camera.wholeZoom - camera.close) * eased;
   sizeCamera(camera);
   placeCamera(camera, world, camera.lookX);
 }

@@ -49,6 +49,7 @@ export function createWorld(levelIndex, seed = 1) {
     messageTime: 0,
     exitNagged: false,
     planView: false,
+    framing: 0,
     sightBlockers: [],
     moveBlockers: [],
     blockersMoved: false,

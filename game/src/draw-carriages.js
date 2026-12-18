@@ -7,6 +7,38 @@ import { isDarkAt } from './tunnel-darkness.js';
 import { box, disc, roundedRect } from './paint-helpers.js';
 import { drawCoverDetail, drawFloorPattern, drawLampshade, drawWallPanelling, drawWindowFrames } from './draw-carriage-detail.js';
 
+/** The carriage's near side, seen from a little above: livery panels, a row of windows glowing
+ * where the line is out of the tunnel, and the bogies on the rails beneath. */
+function drawCarriageSide(context, car, darkAt) {
+  const { trainBottom } = LAYOUT;
+  const livery = LIVERIES[car.type];
+  const top = trainBottom - 24;
+  const depth = 58;
+  // The soft shadow the carriage throws on the ballast.
+  const g = context.createLinearGradient(0, top + depth - 6, 0, top + depth + 34);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  context.fillStyle = g;
+  context.fillRect(car.x - 6, top + depth - 6, car.length + 12, 40);
+  for (const at of [0.2, 0.8]) {
+    const bx = car.x + car.length * at;
+    box(context, '#121216', bx - 44, top + depth - 10, 88, 14);
+    for (const dx of [-28, 28]) disc(context, '#2c2c34', bx + dx, top + depth - 2, 9);
+  }
+  context.fillStyle = livery.body;
+  roundedRect(context, car.x + 2, top, car.length - 4, depth - 8, 18);
+  context.fill();
+  context.fillStyle = 'rgba(0,0,0,0.28)';
+  roundedRect(context, car.x + 2, top + (depth - 8) / 2, car.length - 4, (depth - 8) / 2, 14);
+  context.fill();
+  box(context, livery.trim, car.x + 14, top + 26, car.length - 28, 2);
+  for (let x = car.x + 30; x < car.x + car.length - 50; x += 48) {
+    const lit = !darkAt(x + 14);
+    box(context, lit ? '#ffd88a' : '#1a2036', x, top + 30, 28, 12);
+    if (lit) box(context, 'rgba(255,240,200,0.7)', x + 2, top + 31, 24, 3);
+  }
+}
+
 function drawCarriageBody(context, car) {
   const { trainTop, trainBottom } = LAYOUT;
   const livery = LIVERIES[car.type];
@@ -46,8 +78,15 @@ function drawBellows(context, train) {
   }
 }
 
+/** A piece of furniture over its soft shadow, thrown down and to the right as if from the lamps. */
 function shadowed(context, r, paint) {
-  box(context, 'rgba(0,0,0,0.4)', r.x + 4, r.y + 5, r.w, r.h);
+  context.save();
+  context.shadowColor = 'rgba(0,0,0,0.6)';
+  context.shadowBlur = 12;
+  context.shadowOffsetX = 5;
+  context.shadowOffsetY = 8;
+  box(context, 'rgba(0,0,0,0.5)', r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+  context.restore();
   paint();
 }
 
@@ -291,6 +330,8 @@ function drawExitPlatform(context, world) {
 
 export function drawTrain(context, world) {
   const train = world.train;
+  const darkAt = (x) => isDarkAt(x, world.line);
+  for (const car of train.cars) drawCarriageSide(context, car, darkAt);
   drawBellows(context, train);
   for (const car of train.cars) drawCarriageBody(context, car);
   drawExitPlatform(context, world);

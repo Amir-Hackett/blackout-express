@@ -36,7 +36,7 @@ function paintShade(shade, world) {
   shade.setTransform(1, 0, 0, 1, 0, 0);
   shade.clearRect(0, 0, shade.canvas.width, shade.canvas.height);
   shade.restore();
-  shade.fillStyle = 'rgba(8,14,40,0.40)';
+  shade.fillStyle = 'rgba(8,14,40,0.32)';
   shade.fillRect(camera.left, stripBottom, camera.width, hudTop - stripBottom);
   for (const span of darkSpansOnScreen(world.line, camera.left, camera.right, [])) {
     const gradientWidth = 24;
@@ -185,7 +185,9 @@ export function drawDarknessAndLamplight(context, shadeCanvas, shade, world, vie
   for (const lamp of world.train.lamps) {
     if (!lampIsLit(lamp)) continue;
     const g = context.createRadialGradient(lamp.x, lamp.y, 2, lamp.x, lamp.y, lamp.radius ?? LAMP.radius);
-    g.addColorStop(0, 'rgba(255,190,90,0.30)');
+    // A warm pool on the floor: a bright core under the lamp, falling off to the edge of its reach.
+    g.addColorStop(0, 'rgba(255,214,130,0.46)');
+    g.addColorStop(0.35, 'rgba(255,190,90,0.26)');
     g.addColorStop(1, 'rgba(255,170,60,0)');
     context.fillStyle = g;
     tracePolygon(context, lampLightPolygon(lamp, world));

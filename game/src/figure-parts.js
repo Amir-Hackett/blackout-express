@@ -25,7 +25,8 @@ export function shoulders(context, coat, rim, rx = 9, ry = 14) {
 }
 
 export function shadow(context, rx, ry) {
-  ellipse(context, 'rgba(0,0,0,0.42)', 3, 4, rx, ry);
+  ellipse(context, 'rgba(0,0,0,0.22)', 5, 7, rx * 1.45, ry * 1.35);
+  ellipse(context, 'rgba(0,0,0,0.38)', 3, 5, rx, ry);
 }
 
 /** A guard in the tunnel's dark keeps a cool ring, so he can still be found against the floor. */

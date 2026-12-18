@@ -2,10 +2,10 @@
 // marks, people, roofs, then the strip, the bar and any screen. The 1280x800 view scales to fit.
 import { drawPatrolRoutes } from './draw-patrol-routes.js';
 import { drawBottomBar } from './draw-bottom-bar.js';
-import { drawCallout } from './draw-callouts.js';
+import { drawMomentLabels } from './draw-moment-labels.js';
 import { castGuardCones, drawVisionCones } from './draw-vision-cones.js';
 import { drawFootstepRipples } from './draw-footstep-rings.js';
-import { drawTrackAheadStrip } from './track-ahead-strip.js';
+import { drawTopBar } from './draw-top-bar.js';
 import { drawPlanViewLabels } from './whole-train-plan-view.js';
 import { drawGuard } from './draw-guard-awareness.js';
 import { drawDarkEdgesAndSparks, drawDarknessAndLamplight } from './lighting-shows-what-is-safe.js';
@@ -13,7 +13,7 @@ import { drawExitAndPrizeLabels } from './draw-exit-and-prize-labels.js';
 import { drawRoofsWhileUp } from './draw-roofs-while-up.js';
 import { drawWren } from './draw-wren.js';
 import { drawThrownCoins } from './draw-thrown-coins.js';
-import { drawOpeningBanner } from './draw-opening-banner.js';
+import { drawOpeningBanner, drawTunnelWarning } from './draw-opening-banner.js';
 import { drawTipsAndMessages } from './draw-tips-and-messages.js';
 import { drawBlowingSnow, drawPortalArchesOverTrain, drawScenery } from './draw-scenery.js';
 import { drawTrain } from './draw-carriages.js';
@@ -74,13 +74,14 @@ export function createRenderer(canvas, options = {}) {
     context.restore();
     drawExitAndPrizeLabels(context, world);
     if (inPlay) drawPlanViewLabels(context, world);
-    drawTrackAheadStrip(context, world, levelNumber);
+    drawTopBar(context, world, levelNumber);
     drawBottomBar(context, world);
     // Banners, tips and callouts speak to the player in play, never from under a menu's veil.
     if (!inPlay) return;
     drawOpeningBanner(context, world, options.pinBanner);
     drawTipsAndMessages(context, world);
-    drawCallout(context, world);
+    drawTunnelWarning(context, world);
+    drawMomentLabels(context, world);
   }
 
   /** Paint the session's current screen. */
