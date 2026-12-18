@@ -5,6 +5,7 @@
 export const LEVELS = [
   {
     id: 'sleeper',
+    ticket: 'third',
     name: 'The Sleeper',
     station: 'Harrowgate',
     cars: [
@@ -32,6 +33,7 @@ export const LEVELS = [
   },
   {
     id: 'dining',
+    ticket: 'third',
     name: 'The Dining Car',
     station: 'Coldwater',
     cars: [{ type: 'galley' }, { type: 'dining' }, { type: 'dining' }],
@@ -56,6 +58,7 @@ export const LEVELS = [
   },
   {
     id: 'mail',
+    ticket: 'second',
     name: 'The Mail Van',
     station: 'Ashby Junction',
     cars: [{ type: 'mail' }, { type: 'mail' }, { type: 'baggage' }],
@@ -69,6 +72,7 @@ export const LEVELS = [
       { kind: 'hound', route: [[0, 40, 388, 0.6], [0, 180, 330, 0], [0, 330, 388, 0.6], [0, 180, 410, 0]] },
       { kind: 'lamplighter', route: [[1, 30, 388, 1], [1, 340, 388, 1]] },
       { kind: 'porter', route: [[2, 30, 388, 0], [2, 110, 388, 2.4], [2, 290, 388, 2.4], [2, 345, 388, 0]] },
+      { kind: 'conductor', route: [[0, 150, 330, 1.5], [0, 330, 330, 1.5]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 0, darts: 2, chloroform: 1 },
     tips: [
@@ -80,6 +84,7 @@ export const LEVELS = [
   },
   {
     id: 'observation',
+    ticket: 'second',
     name: 'The Observation Car',
     station: 'Pell Viaduct',
     cars: [{ type: 'sleeper', closed: [true, false, true, true, false, true] }, { type: 'lounge' }, { type: 'observation' }],
@@ -94,6 +99,7 @@ export const LEVELS = [
       { kind: 'lamplighter', route: [[1, 340, 388, 0.8], [1, 200, 420, 0], [1, 30, 388, 0.8], [1, 200, 390, 0]] },
       { kind: 'hound', route: [[2, 40, 388, 0.6], [2, 190, 360, 0], [2, 330, 388, 0.6], [2, 190, 420, 0]] },
       { kind: 'porter', route: [[1, 100, 388, 2], [0, 120, 388, 0], [0, 260, 388, 0], [1, 272, 388, 2]] },
+      { kind: 'brakeman', route: [[2, 60, 330, 2], [2, 300, 330, 2]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 1, darts: 2, chloroform: 1 },
     tips: [
@@ -105,6 +111,7 @@ export const LEVELS = [
   },
   {
     id: 'engine',
+    ticket: 'first',
     name: 'The Engine',
     station: 'Blackfell Siding',
     frontX: 1200,
@@ -130,6 +137,7 @@ export const LEVELS = [
   },
   {
     id: 'brake',
+    ticket: 'third',
     ground: 'mail',
     name: 'The Brake Van',
     station: 'Thornbury Halt',
@@ -154,6 +162,7 @@ export const LEVELS = [
   },
   {
     id: 'royal-mail',
+    ticket: 'second',
     ground: 'mail',
     name: 'The Royal Mail',
     station: 'Kettlewick',
@@ -169,6 +178,7 @@ export const LEVELS = [
       { kind: 'porter', route: [[0, 60, 388, 2], [1, 300, 388, 0], [1, 60, 388, 2], [1, 300, 388, 0]] },
       { kind: 'hound', route: [[2, 40, 388, 0.6], [2, 180, 400, 0], [2, 330, 388, 0.6], [2, 180, 376, 0]] },
       { kind: 'conductor', route: [[3, 200, 388, 2], [3, 340, 388, 2]] },
+      { kind: 'conductor', route: [[2, 40, 330, 1.5], [2, 330, 330, 1.5]] },
     ],
     tools: { coins: 2, snuffer: true, keys: 0, ropes: 3, darts: 2, chloroform: 1 },
     tips: [
@@ -180,6 +190,7 @@ export const LEVELS = [
   },
   {
     id: 'pullman',
+    ticket: 'second',
     ground: 'dining',
     name: 'The Pullman',
     station: 'Marlow Cross',
@@ -196,6 +207,7 @@ export const LEVELS = [
       { kind: 'porter', route: [[1, 340, 388, 0.6], [1, 262, 388, 2], [1, 110, 388, 2], [1, 50, 388, 0]] },
       { kind: 'conductor', route: [[2, 30, 388, 1], [2, 190, 420, 0], [2, 345, 388, 1], [2, 190, 420, 0]] },
       { kind: 'brakeman', route: [[3, 60, 388, 4], [3, 250, 388, 2]] },
+      { kind: 'lamplighter', route: [[0, 30, 330, 1.5], [0, 200, 330, 1.5]] },
     ],
     tools: { coins: 3, snuffer: true, keys: 1, fogSignals: 1, darts: 2, chloroform: 1 },
     tips: [
@@ -207,6 +219,7 @@ export const LEVELS = [
   },
   {
     id: 'express',
+    ticket: 'first',
     ground: 'sleeper',
     name: 'The Sleeping Car Express',
     station: 'Hollin Moor',
@@ -238,6 +251,7 @@ export const LEVELS = [
   },
   {
     id: 'bullion',
+    ticket: 'first',
     ground: 'engine',
     name: 'The Bullion Special',
     station: 'Greyhaven Terminus',
@@ -285,4 +299,4 @@ export function countLineTotals() {
   return { levels: LEVELS.length, guardKinds: kinds.size, guards, tunnels, tools: TOOL_NAMES.length };
 }
 
-export const TOOL_NAMES = ['coin', 'snuffer', 'latch key', 'rope', 'fog signal'];
+export const TOOL_NAMES = ['coin', 'snuffer', 'latch key', 'rope', 'fog signal', 'sleeping dart', 'chloroform'];

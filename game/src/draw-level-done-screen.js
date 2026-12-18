@@ -1,6 +1,7 @@
 // A train's results as stat tiles, then the junction: one card per train on offer for the next leg.
 import { VIEW } from './tuning-numbers.js';
 import { LEVELS } from './level-layouts.js';
+import { classOf } from './difficulty-classes.js';
 import { formatClock } from './level-grades.js';
 import { box, write } from './paint-helpers.js';
 import { GRADE_COLOURS, SANS, SERIF, centred, statTile, veil } from './draw-screen-parts.js';
@@ -35,7 +36,11 @@ export function drawLevelDoneScreen(context, result, options, choice) {
     context.strokeRect(x, 424, width, 214);
     context.textAlign = 'left';
     write(context, level.name, x + 22, 470, `bold 32px ${SERIF}`, on ? '#f0cf7a' : '#c9cfe6');
-    write(context, `${level.station} · ${level.cars.length} carriages · ${level.tunnels.length} tunnels`, x + 22, 502, `18px ${SANS}`, '#c9cfe6');
+    // Its class first, in the class's colour: the ladder the night climbs.
+    const ticket = classOf(level);
+    write(context, ticket.ticket, x + 22, 502, `bold 18px ${SANS}`, ticket.colour);
+    const after = x + 30 + context.measureText(ticket.ticket).width;
+    write(context, `· ${level.station} · ${level.cars.length} carriages · ${level.tunnels.length} tunnels`, after, 502, `18px ${SANS}`, '#c9cfe6', x + width - 16 - after);
     write(context, `Guards: ${[...new Set(level.guards.map((g) => g.kind))].join(', ')}`, x + 22, 532, `18px ${SANS}`, '#c9cfe6');
     write(context, `Prize: ${level.prize.name}`, x + 22, 562, `18px ${SANS}`, '#9feaff');
     // The train's first tip, wrapped to the card's width (two lines at most).

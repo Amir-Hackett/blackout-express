@@ -12,6 +12,7 @@ import { collectMovementBlockers, collectSightBlockers, hasLineOfSight } from '.
 import { buildWalkableGrid, findWalkingPath, markBlockedCells } from './guard-pathfinding-grid.js';
 import { createRandom } from './seeded-random.js';
 import { createCamera } from './camera-follow.js';
+import { classOf } from './difficulty-classes.js';
 
 export function createWorld(levelIndex, seed = 1) {
   const level = LEVELS[levelIndex];
@@ -21,6 +22,7 @@ export function createWorld(levelIndex, seed = 1) {
   const world = {
     level,
     levelIndex,
+    ticket: classOf(level),
     random: createRandom(seed),
     train,
     line: createLine(level, level.frontX ?? LAYOUT.frontX),

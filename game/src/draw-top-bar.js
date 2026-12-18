@@ -79,7 +79,14 @@ export function drawTopBar(context, world, levelNumber) {
   // Where the run stands: the game, and which train of how many.
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
-  write(context, 'Blackout Express', 18, ROW_ONE - 2, `bold 26px ${SERIF}`, '#f0cf7a');
+  write(context, 'Blackout Express', 16, ROW_ONE - 2, `bold 24px ${SERIF}`, '#f0cf7a');
+  // The train's class as a ticket beside the name: 3RD, 2ND or 1ST CLASS.
+  const ticket = world.ticket;
+  const tx = 16 + context.measureText('Blackout Express').width + 8;
+  context.font = `bold 12px ${SANS}`;
+  const tw = Math.min(310 - tx, context.measureText(ticket.ticket).width + 10);
+  box(context, ticket.colour, tx, ROW_ONE - 18, tw, 18);
+  write(context, ticket.ticket, tx + 5, ROW_ONE - 5, `bold 12px ${SANS}`, '#0b1024', tw - 10);
   write(context, `TRAIN ${levelNumber} OF ${LEVELS.length} · ${world.level.name.toUpperCase()}`, 18, ROW_TWO, `bold 19px ${SANS}`, '#c9cfe6', 280);
 
   // The line ahead, and under it the tools in hand and the take so far.
