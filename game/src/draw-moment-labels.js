@@ -12,6 +12,7 @@ import { pointIsLamplit } from './lamp-snuffer.js';
 import { darkSpansOnScreen, isDarkAt } from './tunnel-darkness.js';
 import { hasLineOfSight } from './cover-blocks-sight.js';
 import { CALLOUT_SECONDS } from './moment-callouts.js';
+import { findBreakSightSpot, watchingGuard } from './break-sight-spot.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 const COLOURS = { calm: '#ffe0a0', warn: '#ffc850', hot: '#ff8a50', alarm: '#ff5a40', dark: '#9fb4ff', safe: '#7df0ff' };
@@ -117,11 +118,35 @@ export function drawMomentLabels(context, world) {
   context.globalAlpha = Math.min(1, (0.4 - camera.plan) / 0.2);
   const thief = world.thief;
 
-  // The thief first: her state is the one the player reads.
+  // In a near miss, the nearest spot out of his sight, ringed on the floor with an arrow from her.
   const you = worldToScreen(camera, thief.x, thief.y);
+  const watcher = thief.onRoof ? null : watchingGuard(world);
+  const spot = watcher && watcher.state !== 'chasing' ? findBreakSightSpot(world, watcher) : null;
+  if (spot) {
+    const p = worldToScreen(camera, spot.x, spot.y);
+    const pulse = 0.75 + 0.25 * Math.sin(world.time * 8);
+    context.strokeStyle = `rgba(125,255,180,${pulse})`;
+    context.lineWidth = 3;
+    context.setLineDash([7, 5]);
+    context.beginPath();
+    context.moveTo(you.x + (p.x - you.x) * 0.25, you.y + (p.y - you.y) * 0.25);
+    context.lineTo(p.x, p.y);
+    context.stroke();
+    context.setLineDash([]);
+    context.beginPath();
+    context.arc(p.x, p.y, 16, 0, Math.PI * 2);
+    context.stroke();
+  }
+
+  // The thief first: her state is the one the player reads.
   const mine = thiefWords(world);
   const thiefCall = calloutFor(world, 'nearMiss') ?? calloutFor(world, 'recovered') ?? calloutFor(world, 'roof') ?? calloutFor(world, 'tunnel');
   placeTag(context, world, you.x, you.y, mine.text, thiefCall, mine.tone, 30);
+  if (spot) {
+    const p = worldToScreen(camera, spot.x, spot.y);
+    world.screenLabels.push({ x: p.x - 18, y: p.y - 18, w: 36, h: 36 });
+    placeTag(context, world, p.x, p.y, 'BREAK SIGHT HERE', null, 'safe', 26);
+  }
 
   // Each guard in view, nearest the thief first, with what he is doing and his number.
   const guards = world.guards
