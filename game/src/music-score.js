@@ -20,6 +20,7 @@ const PULSE = {
   roused: [0, 2, 3, 6, 8, 10, 11, 14],
 };
 const TICKS = { calm: [], unseen: [4, 12], wary: [2, 6, 10, 14], roused: [0, 2, 4, 6, 8, 10, 12, 14] };
+// How hard each mood plays; a tunnel also drops the whole score to a breath, so the rails carry it.
 const LOUDNESS = { calm: 0.7, unseen: 0.75, wary: 0.95, roused: 1.2, tunnel: 0.06, night: 0.8, quiet: 0.3 };
 
 export function createMusicScore() {
