@@ -21,6 +21,7 @@ import { drawPausedScreen, drawTitleScreen } from './draw-title-and-pause.js';
 import { drawCaughtScreen } from './draw-caught-screen.js';
 import { drawLevelDoneScreen } from './draw-level-done-screen.js';
 import { drawNightEndScreen } from './draw-night-take-screen.js';
+import { drawTimetableScreen } from './draw-timetable-screen.js';
 import { CAUGHT_RESTART_SECONDS, VIEW } from './tuning-numbers.js';
 import { readDetectionMeter } from './detection-you-can-recover-from.js';
 import { box } from './paint-helpers.js';
@@ -95,6 +96,8 @@ export function createRenderer(canvas, options = {}) {
     context.clip();
     if (session.screen === 'night') {
       drawNightEndScreen(context, session.results, session.totals);
+    } else if (session.screen === 'timetable') {
+      drawTimetableScreen(context);
     } else {
       drawWorld(session.world, session.levelIndex + 1, session.screen === 'play');
       if (session.screen === 'title') drawTitleScreen(context);

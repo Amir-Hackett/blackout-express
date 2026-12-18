@@ -1,0 +1,124 @@
+// The Timetable (T on the title or pause screen): the whole game at a glance. The ten trains with
+// their carriages, tunnels and guards; the six kinds of guard, each drawn and named with what he
+// does; the five tools; and the roof. Counted from the level data, so it never claims more.
+import { GUARD_KINDS, VIEW } from './tuning-numbers.js';
+import { LEVELS, countLineTotals } from './level-layouts.js';
+import { LIVERIES } from './carriage-interiors.js';
+import { drawPersonGuard } from './draw-guard-silhouettes.js';
+import { drawHoundFromAbove } from './draw-hound.js';
+import { drawCoinIcon, drawFogSignalIcon, drawKeyIcon, drawRopeIcon, drawSnufferIcon } from './draw-tool-icons.js';
+import { box, write } from './paint-helpers.js';
+import { SANS, SERIF } from './draw-screen-parts.js';
+
+const GUARD_LINES = {
+  conductor: 'Walks a set round · strikes a match in the dark',
+  porter: 'Slow and steady · no match, blind in a tunnel',
+  lamplighter: 'Relights every lamp you snuff · quick match',
+  hound: 'No eyes to dodge · follows your scent',
+  inspector: 'Long, wide cone · his torch beats the dark',
+  brakeman: 'Sets his lantern down: a lit island in the dark',
+};
+const TOOLS = [
+  [drawCoinIcon, 'COIN', 'Throw it: every guard in earshot goes to look'],
+  [drawSnufferIcon, 'SNUFFER', 'Put a lamp out until it is relit'],
+  [drawKeyIcon, 'LATCH KEY', 'Lock a gangway: his round turns back'],
+  [drawRopeIcon, 'ROPE', 'Up to the roof away from a ladder'],
+  [drawFogSignalIcon, 'FOG SIGNAL', 'A bang that empties the carriage'],
+];
+
+/** One train as a row: its number, name, carriages in livery, its tunnels and its guards. */
+function drawTrainRow(context, level, index, x, y) {
+  write(context, `${index + 1}`, x + 22, y + 26, `bold 26px ${SERIF}`, '#f0cf7a');
+  context.textAlign = 'left';
+  write(context, level.name.replace(/^The /, '').toUpperCase(), x + 50, y + 26, `bold 21px ${SANS}`, '#f4ecd8', 190);
+  let cx = x + 250;
+  const length = level.cars.reduce((sum, car) => sum + (car.length ?? 370), 0);
+  const fit = Math.min(46 / 370, (200 - 4 * level.cars.length) / length);
+  for (const car of [...level.cars].reverse()) {
+    const w = Math.round((car.length ?? 370) * fit);
+    box(context, LIVERIES[car.type].body, cx, y + 8, w, 24);
+    box(context, LIVERIES[car.type].trim, cx, y + 8, w, 3);
+    box(context, '#ffd88a', cx + 6, y + 20, w - 12, 5);
+    cx += w + 4;
+  }
+  cx = x + 462;
+  for (let t = 0; t < level.tunnels.length; t += 1) {
+    context.fillStyle = '#05060c';
+    context.strokeStyle = '#8a86a0';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(cx, y + 32);
+    context.lineTo(cx, y + 18);
+    context.arc(cx + 8, y + 18, 8, Math.PI, 0);
+    context.lineTo(cx + 16, y + 32);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    cx += 20;
+  }
+  cx += 16;
+  for (const guard of level.guards) {
+    context.fillStyle = GUARD_KINDS[guard.kind].colour;
+    context.beginPath();
+    context.arc(cx, y + 20, 8, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = '#ffe0a0';
+    context.lineWidth = 1.5;
+    context.stroke();
+    cx += 19;
+  }
+}
+
+/** One kind of guard: drawn from above at twice size, named, with what he does. */
+function drawGuardKind(context, kind, x, y) {
+  const guard = { kind, x: x + 28, y: y + 26, facing: 0, state: 'patrol', moving: false, traits: GUARD_KINDS[kind], lantern: null };
+  context.save();
+  context.translate(guard.x, guard.y);
+  context.scale(1.15, 1.15);
+  context.translate(-guard.x, -guard.y);
+  if (kind === 'hound') drawHoundFromAbove(context, guard, 0);
+  else drawPersonGuard(context, guard, 0, false);
+  context.restore();
+  context.textAlign = 'left';
+  write(context, GUARD_KINDS[kind].label.toUpperCase(), x + 66, y + 22, `bold 22px ${SANS}`, '#ffe0a0');
+  write(context, GUARD_LINES[kind], x + 66, y + 46, `18px ${SANS}`, '#c9cfe6', 470);
+}
+
+export function drawTimetableScreen(context) {
+  const g = context.createLinearGradient(0, 0, 0, VIEW.height);
+  g.addColorStop(0, '#0d1430');
+  g.addColorStop(1, '#070a18');
+  box(context, g, 0, 0, VIEW.width, VIEW.height);
+  const totals = countLineTotals();
+  context.textAlign = 'center';
+  context.textBaseline = 'alphabetic';
+  write(context, 'The Timetable', VIEW.width / 2, 62, `bold 60px ${SERIF}`, '#f0cf7a');
+  write(context, `${totals.levels} TRAINS · ${totals.guardKinds} KINDS OF GUARD · ${totals.tools} TOOLS · ${totals.tunnels} TUNNELS`, VIEW.width / 2, 104, `900 30px ${SANS}`, '#ffe2a0');
+  box(context, '#c9a25a', 40, 116, VIEW.width - 80, 2);
+
+  // The ten trains, down the left.
+  context.textAlign = 'left';
+  write(context, 'TEN TRAINS · CARRIAGES · TUNNELS · GUARDS', 30, 148, `bold 18px ${SANS}`, '#8f9ac0');
+  LEVELS.forEach((level, index) => {
+    if (index % 2 === 0) box(context, 'rgba(255,255,255,0.04)', 24, 158 + index * 56, 660, 54);
+    context.textAlign = 'center';
+    drawTrainRow(context, level, index, 24, 162 + index * 56);
+  });
+
+  // The six kinds of guard, then the five tools and the roof, down the right.
+  context.textAlign = 'left';
+  write(context, 'THE GUARDS', 716, 148, `bold 18px ${SANS}`, '#8f9ac0');
+  Object.keys(GUARD_KINDS).forEach((kind, index) => drawGuardKind(context, kind, 712, 156 + index * 58));
+  write(context, 'THE TOOLS', 716, 520, `bold 18px ${SANS}`, '#8f9ac0');
+  TOOLS.forEach(([icon, name, line], index) => {
+    const y = 548 + index * 36;
+    icon(context, 740, y);
+    context.textAlign = 'left';
+    write(context, name, 770, y + 7, `bold 19px ${SANS}`, '#ffe0a0');
+    write(context, line, 900, y + 7, `17px ${SANS}`, '#c9cfe6', 350);
+  });
+  box(context, 'rgba(125,255,180,0.08)', 712, 726, 540, 34);
+  write(context, 'THE ROOF · a second way through, deadly in a tunnel', 726, 750, `bold 19px ${SANS}`, '#7dffb4', 520);
+  context.textAlign = 'center';
+  write(context, 'ENTER TO BOARD · T TO GO BACK', 354, 780, `bold 20px ${SANS}`, '#7dffb4');
+}

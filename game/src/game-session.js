@@ -33,7 +33,18 @@ export function stepSession(session, input, dt) {
   session.screenTime += dt;
   switch (session.screen) {
     case 'title':
-      if (input.confirm) boardTrain(session, session.levelIndex, false);
+      if (input.timetable) {
+        session.timetableFrom = 'title';
+        setScreen(session, 'timetable');
+      } else if (input.confirm) boardTrain(session, session.levelIndex, false);
+      return [];
+    case 'timetable':
+      // The Timetable goes back where it was opened; Enter boards (or carries on) from there.
+      if (input.timetable || input.pause) setScreen(session, session.timetableFrom);
+      else if (input.confirm && session.screenTime > 0.3) {
+        if (session.timetableFrom === 'title') boardTrain(session, session.levelIndex, false);
+        else setScreen(session, 'play');
+      }
       return [];
     case 'play': {
       if (input.pause) {
@@ -55,7 +66,10 @@ export function stepSession(session, input, dt) {
       return events;
     }
     case 'paused':
-      if (input.pause || input.confirm) setScreen(session, 'play');
+      if (input.timetable) {
+        session.timetableFrom = 'paused';
+        setScreen(session, 'timetable');
+      } else if (input.pause || input.confirm) setScreen(session, 'play');
       else if (input.restart) boardTrain(session, session.levelIndex, true);
       return [];
     case 'caught':

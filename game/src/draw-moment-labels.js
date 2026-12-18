@@ -46,13 +46,17 @@ function thiefWords(world) {
 
 /** A tag of one or two lines near (ax, ay) on screen, with a leader line back to it; null if no room. */
 function placeTag(context, world, ax, ay, text, sub, tone, reach = 34) {
-  context.font = `bold 20px ${SANS}`;
-  let w = context.measureText(text).width + 22;
+  // A fresh callout makes the tag a headline: heavy enough to read on a thumbnail.
+  const big = Boolean(sub);
+  const head = big ? `900 52px ${SANS}` : `bold 20px ${SANS}`;
+  const small = `bold 20px ${SANS}`;
+  context.font = head;
+  let w = context.measureText(text).width + 30;
   if (sub) {
-    context.font = `bold 15px ${SANS}`;
-    w = Math.max(w, context.measureText(sub).width + 22);
+    context.font = small;
+    w = Math.max(w, context.measureText(sub).width + 30);
   }
-  const h = sub ? 50 : 30;
+  const h = big ? 92 : 30;
   const spots = [
     [ax - w / 2, ay - reach - h], [ax - w / 2, ay + reach], [ax + reach, ay - h / 2], [ax - reach - w, ay - h / 2],
     [ax + reach * 0.6, ay - reach - h], [ax - w - reach * 0.6, ay - reach - h], [ax + reach * 0.6, ay + reach], [ax - w - reach * 0.6, ay + reach],
@@ -83,12 +87,12 @@ function placeTag(context, world, ax, ay, text, sub, tone, reach = 34) {
   context.fillRect(x, y, 4, h);
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
-  context.font = `bold 20px ${SANS}`;
-  context.fillText(text, x + 12, y + 22);
+  context.font = head;
+  context.fillText(text, x + 14, y + (big ? 54 : 22));
   if (sub) {
-    context.font = `bold 15px ${SANS}`;
+    context.font = small;
     context.fillStyle = '#d8def4';
-    context.fillText(sub, x + 12, y + 42);
+    context.fillText(sub, x + 14, y + 80);
   }
   return { x, y, w, h };
 }

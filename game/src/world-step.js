@@ -18,7 +18,7 @@ import { CAMERA, followThief } from './camera-follow.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
-  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, zoom: false, throwAt: null };
+  return { moveX: 0, moveY: 0, run: false, crouch: false, climb: false, snuff: false, lock: false, rope: false, fog: false, plan: false, zoom: false, timetable: false, throwAt: null };
 }
 
 export function stepWorld(world, input, dt) {
