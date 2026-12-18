@@ -2,7 +2,6 @@
 // drains until he wakes and drifting z's, a red ring once he has been found; a guard fighting a dart
 // sways; darts in flight, and spent ones on the floor where they missed.
 import { disc } from './paint-helpers.js';
-import { drawPersonGuard } from './draw-guard-silhouettes.js';
 import { drawHoundFromAbove } from './draw-hound.js';
 import { ellipse } from './figure-parts.js';
 
@@ -15,15 +14,17 @@ export function drawSleeper(context, guard, time) {
   glow.addColorStop(0, guard.found ? 'rgba(255,120,90,0.45)' : 'rgba(168,200,255,0.42)');
   glow.addColorStop(1, 'rgba(168,200,255,0)');
   disc(context, glow, guard.x, guard.y, 34);
-  ellipse(context, 'rgba(0,0,0,0.4)', guard.x + 3, guard.y + 4, 22, 13, guard.facing);
-  context.save();
-  context.translate(guard.x, guard.y);
-  context.rotate(1.35);
-  context.translate(-guard.x, -guard.y);
-  const still = { ...guard, moving: false, state: 'asleep' };
-  if (guard.traits.nose) drawHoundFromAbove(context, still, 0, false);
-  else drawPersonGuard(context, still, 0, false);
-  context.restore();
+  ellipse(context, 'rgba(0,0,0,0.4)', guard.x + 3, guard.y + 4, 26, 13, guard.facing + 1.35);
+  if (guard.traits.nose) {
+    context.save();
+    context.translate(guard.x, guard.y);
+    context.rotate(1.35);
+    context.translate(-guard.x, -guard.y);
+    drawHoundFromAbove(context, { ...guard, moving: false, state: 'asleep' }, 0, false);
+    context.restore();
+  } else {
+    drawLyingFigure(context, guard);
+  }
   // The ring drains as his sleep runs out: pale blue while he lies unfound, red once a guard has found him.
   const share = Math.max(0, guard.sleepLeft / guard.sleepTotal);
   context.lineWidth = 3.5;
@@ -42,6 +43,43 @@ export function drawSleeper(context, guard, time) {
     context.fillStyle = `rgba(200,220,255,${0.9 * (1 - t)})`;
     context.fillText('z', guard.x + 12 + t * 14 + i * 3, guard.y - 18 - t * 26 - i * 4);
   }
+}
+
+/** A man lying on his side, seen from above: legs, coat, a flung arm and his cap, with the dart's tuft or the handkerchief. */
+function drawLyingFigure(context, guard) {
+  context.save();
+  context.translate(guard.x, guard.y);
+  context.rotate(guard.facing + 1.35);
+  const coat = guard.traits.colour;
+  ellipse(context, '#14121a', -21, -4, 8, 3.6);
+  ellipse(context, '#14121a', -21, 4, 8, 3.6);
+  ellipse(context, coat, -2, 0, 17, 10);
+  context.strokeStyle = 'rgba(230,235,250,0.9)';
+  context.lineWidth = 1.6;
+  context.stroke();
+  context.strokeStyle = coat;
+  context.lineWidth = 4.5;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(4, 8);
+  context.quadraticCurveTo(10, 18, 20, 16);
+  context.stroke();
+  context.lineCap = 'butt';
+  disc(context, '#e3c4a4', 19, 1, 6.5);
+  disc(context, '#16181f', 21, -1, 5.5);
+  if (guard.sleptBy === 'dart') {
+    context.strokeStyle = '#d8d0c0';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(2, -6);
+    context.lineTo(-6, -14);
+    context.stroke();
+    disc(context, '#f0e6ff', -6, -14, 3.4);
+  } else {
+    context.fillStyle = '#f2f0ea';
+    context.fillRect(22, 4, 9, 8);
+  }
+  context.restore();
 }
 
 /** A guard fighting off a dart: a dashed ring closing as the drug takes him. */

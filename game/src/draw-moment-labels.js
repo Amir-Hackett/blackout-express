@@ -47,7 +47,7 @@ function thiefWords(world) {
   const darts = world.level.tools.darts > 0 ? ` · ${world.tools.darts} DART${world.tools.darts === 1 ? '' : 'S'}` : '';
   if (isDarkAt(thief.x, world.line)) return { text: `HIDDEN IN THE DARK${darts}`, tone: 'dark' };
   if (!pointIsLamplit(world, thief.x, thief.y)) return { text: `HIDDEN IN SHADOW${darts}`, tone: 'safe' };
-  return { text: thief.crouching ? 'IN THE LIGHT · CROUCHED' : 'IN THE LIGHT', tone: 'warn' };
+  return { text: `${thief.crouching ? 'IN THE LIGHT · CROUCHED' : 'IN THE LIGHT'}${darts}`, tone: 'warn' };
 }
 
 /** A tag of one or two lines near (ax, ay) on screen, with a leader line back to it; null if no room. */
