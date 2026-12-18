@@ -19,7 +19,7 @@ const COLOURS = { calm: '#ffe0a0', warn: '#ffc850', hot: '#ff8a50', alarm: '#ff5
 
 /** What one guard is doing, as words with a number, and the colour to say it in. */
 function guardWords(guard, world) {
-  const name = guard.traits.label.toUpperCase();
+  const name = `${guard.armed ? 'ARMED ' : ''}${guard.traits.label.toUpperCase()}`;
   const pct = Math.round(guard.awareness * 100);
   if (guard.state === 'asleep') return guard.found ? { text: `${name} FOUND ASLEEP`, tone: 'alarm' } : { text: `SLEEPING · ${Math.ceil(guard.sleepLeft)}s`, tone: 'dark' };
   if (guard.drowsy > 0) return { text: `${name} FIGHTS THE DART · ${Math.ceil(guard.drowsy)}s`, tone: 'hot' };

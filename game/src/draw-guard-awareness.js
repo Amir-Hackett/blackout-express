@@ -24,6 +24,15 @@ export function drawGuard(context, guard, time, world) {
     context.save();
     context.translate(guard.x, guard.y);
     context.rotate(guard.facing);
+    // A First Class inspector's revolver, held at his left side: dark steel with a pale edge.
+    if (guard.armed) {
+      context.fillStyle = '#16181f';
+      context.strokeStyle = 'rgba(230,235,245,0.85)';
+      context.lineWidth = 1.2;
+      context.fillRect(8, -17, 15, 4.5);
+      context.strokeRect(8, -17, 15, 4.5);
+      context.fillRect(7, -14, 5, 7);
+    }
     if (isFeelingAbout(guard)) {
       const reach = 10 + Math.abs(Math.sin(time * 4)) * 14;
       context.strokeStyle = 'rgba(255,230,200,0.8)';

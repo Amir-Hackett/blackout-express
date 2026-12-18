@@ -11,6 +11,7 @@ export function createGuard(spec, cars) {
   return {
     kind: spec.kind,
     traits: kind,
+    armed: Boolean(spec.armed),
     x: route[0].x,
     y: route[0].y,
     facing: Math.atan2(route[1 % route.length].y - route[0].y, route[1 % route.length].x - route[0].x),

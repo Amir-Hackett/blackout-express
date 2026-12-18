@@ -1,6 +1,7 @@
 // The night's line: ten trains, each a different make-up with its own tunnels, guards, prize and
 // exit, met as legs with a choice at each junction. Positions are given per carriage (car 0 is the front, at the right; rx is measured from the
-// carriage's left edge). A route is a loop of waypoints [car, rx, y, wait seconds].
+// carriage's left edge). A route is a loop of waypoints [car, rx, y, wait seconds]. Each train rides
+// in a class (the ticket); an armed guard (First Class inspectors) fires instead of giving chase.
 
 export const LEVELS = [
   {
@@ -123,7 +124,7 @@ export const LEVELS = [
     loot: [[2, 60, 470], [1, 140, 270], [0, 60, 470]],
     exit: { side: 'front', label: 'EXIT · JUMP TO SIDING' },
     guards: [
-      { kind: 'inspector', route: [[2, 40, 388, 1.2], [2, 340, 388, 1.2]] },
+      { kind: 'inspector', armed: true, route: [[2, 40, 388, 1.2], [2, 340, 388, 1.2]] },
       { kind: 'conductor', route: [[1, 20, 270, 0.8], [1, 255, 270, 0], [1, 255, 506, 0.8], [1, 20, 506, 0]] },
       { kind: 'hound', route: [[0, 92, 280, 0.5], [0, 370, 276, 0.6], [0, 92, 280, 0], [0, 92, 500, 0.5], [0, 370, 500, 0.6], [0, 92, 500, 0]] },
     ],
@@ -238,7 +239,7 @@ export const LEVELS = [
     guards: [
       { kind: 'conductor', route: [[0, 40, 388, 1.2], [0, 340, 388, 1.2]] },
       { kind: 'lamplighter', route: [[1, 340, 388, 1], [1, 30, 388, 1]] },
-      { kind: 'inspector', route: [[2, 40, 388, 1.6], [2, 340, 388, 1.6]] },
+      { kind: 'inspector', armed: true, route: [[2, 40, 388, 1.6], [2, 340, 388, 1.6]] },
       { kind: 'hound', route: [[3, 40, 388, 0.6], [3, 250, 388, 0], [3, 330, 360, 0.6], [3, 250, 388, 0]] },
     ],
     tools: { coins: 2, snuffer: false, keys: 1, ropes: 2, darts: 3, chloroform: 2 },
@@ -267,7 +268,7 @@ export const LEVELS = [
       { kind: 'conductor', route: [[4, 40, 388, 1.2], [4, 340, 388, 1.2]] },
       { kind: 'porter', route: [[3, 30, 388, 1.6], [3, 345, 388, 1.6]] },
       { kind: 'brakeman', route: [[3, 340, 420, 0.8], [2, 40, 388, 1.2], [2, 330, 388, 0], [2, 40, 388, 0]] },
-      { kind: 'inspector', route: [[2, 330, 388, 1.4], [2, 60, 388, 1.4]] },
+      { kind: 'inspector', armed: true, route: [[2, 330, 388, 1.4], [2, 60, 388, 1.4]] },
       { kind: 'hound', route: [[1, 20, 270, 0.6], [1, 255, 270, 0], [1, 255, 506, 0.6], [1, 20, 506, 0]] },
       { kind: 'lamplighter', route: [[0, 92, 280, 0.8], [0, 370, 276, 0.8], [0, 92, 280, 0], [0, 92, 500, 0.8], [0, 370, 500, 0.8], [0, 92, 500, 0]] },
     ],

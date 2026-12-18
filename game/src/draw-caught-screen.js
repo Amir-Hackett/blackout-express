@@ -7,6 +7,7 @@ import { SANS, SERIF, centred } from './draw-screen-parts.js';
 function nextTime(reason) {
   if (reason.startsWith('Swept')) return 'NEXT TIME · WATCH THE STRIP AND GET DOWN BEFORE THE TUNNEL';
   if (reason.startsWith('Full alert')) return 'NEXT TIME · BREAK SIGHT EARLY: OUT OF SIGHT THE METER DRAINS';
+  if (reason.startsWith('Shot')) return 'NEXT TIME · HE NEVER CHASES: STAY OUT OF HIS CONE OR DART HIM';
   return 'NEXT TIME · TAB SHOWS HIS ROUND: WAIT IN COVER FOR THE GAP';
 }
 

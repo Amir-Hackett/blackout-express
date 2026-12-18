@@ -20,6 +20,7 @@ import { fireDart, flyDarts } from './sleeping-darts.js';
 import { useHands } from './knockout-from-behind.js';
 import { dragSleeper } from './drag-a-sleeper.js';
 import { stepSleepers } from './sleepers-raise-the-alarm.js';
+import { armedGuardFires } from './armed-inspectors.js';
 
 /** The input for one step, all at rest: what a replay or the keyboard fills in. */
 export function emptyStepInput() {
@@ -59,6 +60,7 @@ export function stepWorld(world, input, dt) {
   for (const guard of world.guards) {
     if (guard.state === 'asleep') continue;
     updateGuard(guard, world, dt);
+    armedGuardFires(world, guard);
     if (world.status !== 'play') break;
   }
   if (world.status === 'play') stepSleepers(world, dt);

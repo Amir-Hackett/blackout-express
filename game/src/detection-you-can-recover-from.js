@@ -32,8 +32,10 @@ export function readDetectionMeter(world) {
     if (thief.running) words.push('RUNNING');
     else if (!thief.crouching) words.push('STANDING');
     if (top.cause.near < 0.35) words.push('CLOSE');
+    if (top.armed) words.push('ARMED');
     cause = words.join(' · ');
-    if (how === 'scent') remedy = 'CLIMB TO THE ROOF TO BREAK THE TRAIL';
+    if (top.armed) remedy = 'HE FIRES WHEN THE METER FILLS · BREAK SIGHT NOW';
+    else if (how === 'scent') remedy = 'CLIMB TO THE ROOF TO BREAK THE TRAIL';
     else if (top.cause.lit) remedy = 'GET OUT OF THE LIGHT · CROUCH BEHIND COVER';
     else remedy = thief.crouching ? 'BACK AWAY BEHIND COVER' : 'CROUCH (C) AND BREAK SIGHT';
   } else if (top.state === 'investigating') {

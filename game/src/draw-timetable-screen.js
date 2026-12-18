@@ -16,7 +16,7 @@ const GUARD_LINES = {
   porter: 'Slow and steady · no match, blind in a tunnel',
   lamplighter: 'Relights every lamp you snuff · quick match',
   hound: 'No eyes to dodge · follows your scent',
-  inspector: 'Long, wide cone · his torch beats the dark',
+  inspector: 'Long cone, torch · in First Class he fires, never chases',
   brakeman: 'Sets his lantern down: a lit island in the dark',
 };
 const TOOLS = [
@@ -82,8 +82,9 @@ function drawTrainRow(context, level, index, x, y) {
     context.beginPath();
     context.arc(cx, y + 20, 8, 0, Math.PI * 2);
     context.fill();
-    context.strokeStyle = '#ffe0a0';
-    context.lineWidth = 1.5;
+    // An armed man's dot wears a red ring.
+    context.strokeStyle = guard.armed ? '#ff5a40' : '#ffe0a0';
+    context.lineWidth = guard.armed ? 3 : 1.5;
     context.stroke();
     cx += 19;
   }
