@@ -37,7 +37,24 @@ export function useHands(world) {
     return true;
   }
   if (takeHoldOfSleeper(world)) return true;
-  world.say(world.tools.chloroform > 0 ? 'THE HANDKERCHIEF WORKS ONLY FROM BEHIND, IN REACH, UNSEEN' : 'NO CHLOROFORM ON YOU', 2.5);
+  world.say(world.tools.chloroform > 0 ? whyRefused(world) : 'NO CHLOROFORM ON YOU', 2.5);
   world.events.push({ type: 'refused' });
   return false;
+}
+
+/** Why the handkerchief will not work, said of the nearest waking guard. */
+function whyRefused(world) {
+  const thief = world.thief;
+  let near = null;
+  for (const guard of world.guards) {
+    if (guard.state === 'asleep') continue;
+    const d = Math.hypot(guard.x - thief.x, guard.y - thief.y);
+    if (d < KNOCKOUT.reach * 3 && (!near || d < near.d)) near = { guard, d };
+  }
+  if (!near) return 'THE HANDKERCHIEF WORKS ONLY FROM BEHIND, IN REACH, UNSEEN';
+  const { guard, d } = near;
+  if (guard.traits.nose) return 'NOT THE HOUND · HE SMELLS IT COMING';
+  if (guard.sees || guard.awareness >= AWARENESS.noticed || ROUSED.includes(guard.state)) return 'HE IS WARY · ONLY ON AN UNAWARE GUARD';
+  if (d > KNOCKOUT.reach) return 'CLOSER · WITHIN ARM\'S REACH OF HIS BACK';
+  return 'HE FACES YOU · ONLY FROM BEHIND';
 }
