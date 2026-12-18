@@ -1,5 +1,4 @@
-// Dragging a sleeper: H beside a sleeping guard takes hold of his collar, and Wren walks slowly with
-// him trailing behind, into a compartment or the dark where no cone finds him; H again lets go.
+// Dragging a sleeper: H takes his collar, Wren walks slowly with him trailing, H again lets go.
 import { GUARD, SLEEPER } from './tuning-numbers.js';
 import { pushCircleOutOfRects } from './cover-blocks-sight.js';
 

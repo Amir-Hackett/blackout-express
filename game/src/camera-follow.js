@@ -4,19 +4,13 @@ import { LAYOUT, VIEW } from './tuning-numbers.js';
 
 export const CAMERA = {
   zoom: 1.42,
-  /** The close-up framings Z steps through: near on the thief, then wide enough for a carriage and a half each side. */
-  framings: [1.42, 1.2],
-  /** The play band on screen, between the track strip and the bottom bar. */
+  framings: [1.42, 1.2], // Z: near, then wide
   screenTop: LAYOUT.stripBottom,
   screenBottom: LAYOUT.hudTop,
-  /** How quickly the camera catches up with the thief (per second). */
-  follow: 3.2,
-  /** How far ahead of the thief it looks, in the direction she is going. */
-  lead: 90,
-  /** On boarding, the whole train is shown this long before the camera closes in on the thief. */
-  boardingLookSeconds: 2.6,
-  /** How quickly the camera pulls out to the whole train and back (per second). */
-  planEase: 4,
+  follow: 3.2, // catch-up rate a second
+  lead: 90, // looks ahead of her walk
+  boardingLookSeconds: 2.6, // whole train shown on boarding
+  planEase: 4, // pull-out rate a second
 };
 
 /** The zoom at which the whole train, its exit platform included, fits the screen. */

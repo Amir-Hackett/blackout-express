@@ -52,7 +52,6 @@ function thiefWords(world) {
 
 /** A tag of one or two lines near (ax, ay) on screen, with a leader line back to it; null if no room. */
 function placeTag(context, world, ax, ay, text, sub, tone, reach = 34) {
-  // A fresh callout makes the tag a headline: heavy enough to read on a thumbnail.
   const big = Boolean(sub);
   const head = big ? `900 52px ${SANS}` : `bold 20px ${SANS}`;
   const small = `bold 20px ${SANS}`;
@@ -78,7 +77,6 @@ function placeTag(context, world, ax, ay, text, sub, tone, reach = 34) {
   const [x, y] = spot;
   world.screenLabels.push({ x, y, w, h });
   const colour = COLOURS[tone];
-  // The leader: from the tag's nearest edge to the piece it names.
   const lx = Math.max(x, Math.min(x + w, ax));
   const ly = Math.max(y, Math.min(y + h, ay));
   context.strokeStyle = colour;
@@ -143,7 +141,6 @@ export function drawMomentLabels(context, world) {
     context.stroke();
   }
 
-  // The thief first: her state is the one the player reads.
   const mine = thiefWords(world);
   const thiefCall = calloutFor(world, 'nearMiss') ?? calloutFor(world, 'recovered') ?? calloutFor(world, 'roof') ?? calloutFor(world, 'tunnel');
   placeTag(context, world, you.x, you.y, mine.text, thiefCall, mine.tone, 30);
@@ -153,7 +150,6 @@ export function drawMomentLabels(context, world) {
     placeTag(context, world, p.x, p.y, 'BREAK SIGHT HERE', null, 'safe', 26);
   }
 
-  // Each guard in view, nearest the thief first, with what he is doing and his number.
   const guards = world.guards
     .map((guard) => ({ guard, at: worldToScreen(camera, guard.x, guard.y) }))
     .filter(({ at }) => onScreen(at))
@@ -165,7 +161,6 @@ export function drawMomentLabels(context, world) {
     placeTag(context, world, at.x, at.y, words.text, call, words.tone, 32);
   }
 
-  // Where a searching guard last saw her: a cross on the floor, named.
   for (const guard of world.guards) {
     if (!(guard.state === 'investigating' || guard.state === 'noticed') || !guard.lastSeen) continue;
     const p = worldToScreen(camera, guard.lastSeen.x, guard.lastSeen.y);
@@ -181,7 +176,6 @@ export function drawMomentLabels(context, world) {
     placeTag(context, world, p.x, p.y, 'LAST SEEN', null, 'warn', 22);
   }
 
-  // Footsteps of a guard she cannot see: the newest ring of his, named.
   for (const guard of world.guards) {
     if (!guard.moving || hasLineOfSight(thief.x, thief.y, guard.x, guard.y, world.sightBlockers)) continue;
     const ring = [...(world.ripples ?? [])].reverse().find((r) => !r.thief && r.kind === guard.kind && Math.hypot(r.x - guard.x, r.y - guard.y) < 40);
@@ -191,7 +185,6 @@ export function drawMomentLabels(context, world) {
     break;
   }
 
-  // The tunnel's dark where it has come aboard, named at the train's foot.
   const bottom = worldToScreen(camera, 0, 540).y;
   for (const span of darkSpansOnScreen(world.line, camera.left, camera.right, [])) {
     const from = Math.max(0, worldToScreen(camera, span.from, 0).x);

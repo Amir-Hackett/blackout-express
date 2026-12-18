@@ -1,7 +1,5 @@
-// The night's line: ten trains, each a different make-up with its own tunnels, guards, prize and
-// exit, met as legs with a choice at each junction. Positions are given per carriage (car 0 is the front, at the right; rx is measured from the
-// carriage's left edge). A route is a loop of waypoints [car, rx, y, wait seconds]. Each train rides
-// in a class (the ticket); an armed guard (First Class inspectors) fires instead of giving chase.
+// The night's line: ten trains, met as legs with a choice at each junction. Positions are per carriage
+// (car 0 at the right; rx from its left edge); a route loops waypoints [car, rx, y, wait seconds].
 
 /** First Class's own carriage, on the back of every First Class train: a sleeping car a quarter again as long. */
 const FIRST_CLASS_SLEEPER = { type: 'sleeper', length: 470, closed: [true, false, true, true, false, true] };

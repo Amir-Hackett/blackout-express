@@ -1,7 +1,5 @@
-// Sleepers raise the alarm. A guard put to sleep by a dart or the handkerchief lies where he fell
-// until he wakes, then searches, wary. Any guard who sees a sleeper raises the train's alert a step,
-// goes to shake him awake and shouts: every guard in earshot comes to search the spot where the
-// sleeper was last seen on his feet. So where the thief leaves (or drags) a sleeper matters.
+// Sleepers raise the alarm: a sleeper wakes wary and searches. A guard who sees one raises the alert,
+// shakes him awake and shouts; guards in earshot search where he was last seen on his feet.
 import { SLEEPER } from './tuning-numbers.js';
 import { coneIsLit, coneSightOf } from './cones-react-as-you-expect.js';
 import { darkSightRadius } from './guards-in-the-dark.js';

@@ -1,6 +1,5 @@
-// The knockout from behind: H holds the chloroform handkerchief over a guard's face. It works only
-// from behind, within arm's reach, on a guard who has not noticed her, and he sleeps twice as long
-// as a dart's sleeper. With no guard to knock out, H takes hold of a sleeper to drag, or lets go.
+// The knockout from behind: H, the chloroform handkerchief. Only from behind, within arm's reach, on
+// an unaware guard; he sleeps twice a dart's time. Otherwise H takes hold of a sleeper, or lets go.
 import { AWARENESS, KNOCKOUT } from './tuning-numbers.js';
 import { putGuardToSleep } from './sleepers-raise-the-alarm.js';
 import { letGoOfSleeper, takeHoldOfSleeper } from './drag-a-sleeper.js';

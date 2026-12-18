@@ -1,7 +1,5 @@
-// The difficulty ladder, in the railway's own classes. Third Class, the first trains: hide and walk.
-// Second Class, the middle trains: sleeping darts, the chloroform and more guards. First Class, the
-// last trains: the Inspector's men carry revolvers (armed-inspectors). Each train names its class
-// in level-layouts; the totals here are counted from that data, so the Timetable never claims more.
+// The difficulty ladder in the railway's classes: Third (hide and walk), Second (darts, chloroform,
+// more guards), First (longer trains, armed inspectors). Totals are counted from level-layouts.
 import { LEVELS } from './level-layouts.js';
 
 export const CLASSES = {

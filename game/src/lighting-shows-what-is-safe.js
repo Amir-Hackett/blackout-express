@@ -53,7 +53,6 @@ function paintShade(shade, world) {
     const gradientWidth = 24;
     shade.fillStyle = 'rgba(3,5,16,0.52)';
     shade.fillRect(span.from, stripBottom, span.to - span.from, hudTop - stripBottom);
-    // A soft edge where the dark meets the light, sweeping along the train.
     for (const [edge, dir] of [[span.from, -1], [span.to, 1]]) {
       const g = shade.createLinearGradient(edge, 0, edge + dir * gradientWidth, 0);
       g.addColorStop(0, 'rgba(3,5,16,0.5)');
